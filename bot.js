@@ -16,7 +16,16 @@
 
 const TelegramBot = require('node-telegram-bot-api');
 
-const CHANNEL = process.env.CHANNEL_ID || '@pro_telo_niko';
+const CHANNEL          = process.env.CHANNEL_ID || '@pro_telo_niko';
+const OWNER_CHAT_ID    = process.env.OWNER_CHAT_ID || '5765528908';
+const LEADS_CHANNEL_ID = process.env.LEADS_CHANNEL_ID || '';
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 // Lazy-init bot — prevents crash when env vars aren't set at build time
 let _bot = null;
@@ -199,6 +208,39 @@ async function sendMainMenu(bot, chatId) {
   }
 }
 
+/* ─── Notify owner about booking request ─── */
+async function notifyOwner(bot, userInfo) {
+  const targets = [OWNER_CHAT_ID, LEADS_CHANNEL_ID].filter(Boolean);
+  if (targets.length === 0) {
+    console.warn('OWNER_CHAT_ID not set, skipping owner notification');
+    return;
+  }
+
+  const { username, firstName, lastName, userId, date, hour, name, phone } = userInfo;
+  const displayName = escapeHtml(name || `${firstName || ''} ${lastName || ''}`.trim() || 'Клієнт');
+  const userLine = username
+    ? `@${escapeHtml(username.replace(/^@/, ''))} (<a href="tg://user?id=${userId}">профіль</a>, ID: <code>${userId}</code>)`
+    : (userId ? `<a href="tg://user?id=${userId}">${displayName}</a> (ID: <code>${userId}</code>)` : displayName);
+
+  const text = date
+    ? `🔔 <b>Новий запис через бота!</b>\n\n` +
+      `📅 <b>Дата:</b> ${escapeHtml(date)} о ${escapeHtml(hour)}:00\n` +
+      `👤 <b>Ім'я:</b> ${displayName}\n` +
+      (phone ? `📞 <b>Телефон:</b> ${escapeHtml(phone)}\n` : '') +
+      `💬 <b>Telegram:</b> ${userLine}`
+    : `🔔 <b>Новий запит на запис!</b>\n\n` +
+      `👤 <b>Користувач:</b> ${userLine}\n\n` +
+      `Зв'яжіться з ними для підтвердження.`;
+
+  await Promise.all(targets.map(async (targetId) => {
+    try {
+      await bot.sendMessage(targetId, text, { parse_mode: 'HTML' });
+    } catch (err) {
+      console.error(`Failed to notify ${targetId}:`, err.message);
+    }
+  }));
+}
+
 /* ══════════════════════════════════════
    BOOKING FLOW HELPERS
 ══════════════════════════════════════ */
@@ -363,6 +405,9 @@ async function sendHourPicker(bot, chatId, dateStr) {
 ══════════════════════════════════════ */
 async function handleUpdate(update) {
   const bot = getBot();
+  
+  // Log entire update for deep link debugging
+  console.log('[handleUpdate] Received update:', JSON.stringify(update, null, 2));
 
   /* ── Callback query (inline button press) ── */
   if (update.callback_query) {
@@ -403,6 +448,15 @@ async function handleUpdate(update) {
     /* ── BOOKING: start ── */
     if (data === 'book') {
       await bot.answerCallbackQuery(cq.id);
+      
+      // Notify owner about booking request
+      await notifyOwner(bot, {
+        username: cq.from.username,
+        firstName: cq.from.first_name,
+        lastName: cq.from.last_name,
+        userId: cq.from.id
+      });
+      
       clearBooking(chatId);
       bookingState[chatId] = { step: 'date', dateOffset: 0 };
 
@@ -464,6 +518,9 @@ async function handleUpdate(update) {
           }
         );
       }
+      
+      // Confirm to user that request was sent
+      await bot.sendMessage(chatId, '✅ Вашу заявку надіслано майстру!', { parse_mode: 'Markdown' });
       return;
     }
 
@@ -595,15 +652,71 @@ async function handleUpdate(update) {
   const chatId = msg.chat.id;
   const userId = msg.from.id;
   const text   = (msg.text || '').trim();
+  
+  // Log raw message for debugging start parameters
+  if (text.startsWith('/start')) {
+    console.log('[/start] Raw message object:', JSON.stringify(msg, null, 2));
+  }
 
   /* /start */
-  if (text === '/start') {
-    console.log(`[/start] userId=${userId}`);
+  if (text.startsWith('/start')) {
+    console.log(`[/start] userId=${userId}, text="${text}"`);
+    
+    // Parse payload from /start command (e.g., /start site5)
+    const parts = text.split(' ');
+    const payload = parts.length > 1 ? parts[1] : null;
+    
+    console.log('[/start] DEBUG:', {
+      fullText: text,
+      parts: parts,
+      partsLength: parts.length,
+      payload: payload,
+      payloadType: typeof payload
+    });
+    
     clearBooking(chatId);
     waitingForCode.delete(chatId);
     const ok = await isSubscribed(userId);
-    console.log(`[/start] isSubscribed=${ok}`);
-    if (!ok) { await subscribePrompt(chatId); return; }
+    console.log(`[/start] isSubscribed=${ok}, payload=${payload}`);
+    
+    if (!ok) { 
+      await subscribePrompt(chatId); 
+      return; 
+    }
+    
+    // Handle site5 payload — show discount message
+    if (payload === 'site5') {
+      console.log('[/start] Showing site5 discount message');
+      const token = process.env.BOT_TOKEN;
+      try {
+        await sendRichMsg(token, chatId,
+          `<p>🎉 <b>Вітаємо!</b></p>` +
+          `<p>Ви виграли <b>знижку 5%</b> на будь-який масаж!</p>` +
+          `<blockquote>Назвіть цей промокод майстру при записі: <code>SITE5</code></blockquote>`,
+          [
+            [{ text: 'Записатись на прийом', callback_data: 'book', style: 'primary' }],
+            [{ text: 'Головне меню', callback_data: 'menu', style: 'secondary' }]
+          ]
+        );
+      } catch (err) {
+        console.error('site5 sendRichMsg failed:', err.message);
+        await bot.sendMessage(chatId,
+          `🎉 Вітаємо!\n\nВи виграли *знижку 5%* на будь-який масаж!\n\nНазвіть промокод майстру: \`SITE5\``,
+          {
+            parse_mode: 'Markdown',
+            reply_markup: {
+              inline_keyboard: [
+                [{ text: 'Записатись на прийом', callback_data: 'book' }],
+                [{ text: 'Головне меню', callback_data: 'menu' }]
+              ]
+            }
+          }
+        );
+      }
+      return;
+    }
+    
+    // Default /start behavior
     await sendMainMenu(bot, chatId);
     return;
   }
@@ -653,7 +766,7 @@ async function handleUpdate(update) {
 
   /* ── BOOKING: collect phone ── */
   if (state && state.step === 'phone') {
-    await finishBooking(bot, chatId, cq, msg, text);
+    await finishBooking(bot, chatId, null, msg, text);
     return;
   }
 
@@ -735,15 +848,25 @@ async function finishBooking(bot, chatId, cq, msg, phone) {
     const result = await bookSlot(date, hour, name, username, phoneStr);
 
     if (result === 'ok') {
-      await bot.sendMessage(chatId,
-        `✅ Запис підтверджено!\n\n📅 ${date} о ${hour}:00\n👤 ${name}${phoneStr ? '\n📞 ' + phoneStr : ''}\n\nЧекаємо на вас! 💆`,
-        {
-          parse_mode: 'Markdown',
-          reply_markup: {
-            inline_keyboard: [[{ text: '🔙 Головне меню', callback_data: 'menu' }]]
+      await Promise.all([
+        bot.sendMessage(chatId,
+          `✅ Запис підтверджено!\n\n📅 ${date} о ${hour}:00\n👤 ${name}${phoneStr ? '\n📞 ' + phoneStr : ''}\n\nЧекаємо на вас! 💆`,
+          {
+            parse_mode: 'Markdown',
+            reply_markup: {
+              inline_keyboard: [[{ text: '🔙 Головне меню', callback_data: 'menu' }]]
+            }
           }
-        }
-      );
+        ),
+        notifyOwner(bot, {
+          date,
+          hour,
+          name,
+          phone: phoneStr,
+          username,
+          userId: msg?.from?.id || chatId,
+        }),
+      ]);
     } else if (result === 'taken') {
       await bot.sendMessage(chatId,
         `😔 На жаль, ${date} о ${hour}:00 вже зайнято.\n\nОберіть інший час:`,

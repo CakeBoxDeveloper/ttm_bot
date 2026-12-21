@@ -384,7 +384,14 @@ document.getElementById('btn-confirm').addEventListener('click', async () => {
     const res  = await fetch('/api/book', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: state.date, hour: state.hour, name, phone, userId }),
+      body: JSON.stringify({
+        date: state.date,
+        hour: state.hour,
+        name,
+        phone,
+        userId,
+        username: tg?.initDataUnsafe?.user?.username || '',
+      }),
     });
     const data = await res.json();
     if (data.ok) {
