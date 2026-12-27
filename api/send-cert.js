@@ -26,7 +26,11 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const safeName = String(filename || 'certificate.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const safeName = String(filename || 'certificate.pdf')
+      .trim()
+      .replace(/\s+/g, '_')
+      .replace(/[^\p{L}\p{N}._-]+/gu, '');
+    const finalName = safeName.toLowerCase().endsWith('.pdf') ? safeName : (safeName || 'certificate') + '.pdf';
     const pdfBuf = Buffer.from(pdfBase64, 'base64');
 
     // Quick sanity check that payload is a valid PDF
@@ -37,7 +41,7 @@ module.exports = async (req, res) => {
     const form = new FormData();
     form.append('chat_id', String(chatId));
     if (caption) form.append('caption', String(caption));
-    form.append('document', new Blob([pdfBuf], { type: 'application/pdf' }), safeName);
+    form.append('document', new Blob([pdfBuf], { type: 'application/pdf' }), finalName);
 
     // Attach JPEG thumbnail (<= 320x320) so Telegram shows a rich preview of the certificate
     if (thumbBase64) {

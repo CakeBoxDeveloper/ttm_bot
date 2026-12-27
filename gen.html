@@ -562,11 +562,6 @@
   <!-- LIVE VECTOR PREVIEW -->
   <section class="preview-pane" aria-label="Попередній перегляд сертифіката">
     <div class="preview-frame" id="previewFrame"></div>
-    <div class="preview-meta">
-      <span class="preview-badge">Формат A5 · 148 × 210 мм</span>
-      <span class="preview-badge">300 DPI PDF + Vector SVG</span>
-      <span class="preview-badge" id="metaLink">QR + Barcode: t.me/pro_telo_niko</span>
-    </div>
   </section>
 
   <!-- CONTROLS -->
@@ -694,6 +689,12 @@
       </div>
     </div>
 
+    <!-- Custom filename / recipient -->
+    <div class="section">
+      <label class="field-label" for="inpFileName">Ім'я файлу / для кого (необов'язково)</label>
+      <input type="text" id="inpFileName" maxlength="60" placeholder="Наприклад: Олена Іваненко" />
+    </div>
+
     <!-- Advanced -->
     <details>
       <summary>Додатково (QR / Barcode / рік)</summary>
@@ -717,12 +718,8 @@
         <span>✈️ Отримати PDF у Telegram</span>
       </button>
       <button type="button" class="btn btn-primary" id="btnDownloadPdf">
-        <span>📄 Завантажити PDF (A5)</span>
+        <span>📄 Завантажити PDF</span>
       </button>
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" id="btnDownloadSvg">⬇️ Векторний SVG</button>
-        <button type="button" class="btn btn-secondary" id="btnDownloadPng">🖼️ PNG 300 DPI</button>
-      </div>
     </div>
   </section>
 </main>
@@ -1836,7 +1833,6 @@ document.getElementById('btnMonths12').addEventListener('click', () => addMonths
 
 inpLink.addEventListener('input', () => {
   state.link = inpLink.value.trim() || 'https://t.me/pro_telo_niko';
-  document.getElementById('metaLink').textContent = 'QR + Barcode: ' + state.link.replace(/^https?:\/\//, '');
   renderPreview();
 });
 inpYear.addEventListener('input', () => { state.year = inpYear.value; renderPreview(); });
@@ -1888,8 +1884,13 @@ async function generatePdfBytes() {
 }
 
 function getFileBase() {
+  const custom = (document.getElementById('inpFileName')?.value || '')
+    .trim()
+    .replace(/\.pdf$/i, '')
+    .replace(/\s+/g, '_')
+    .replace(/[^\p{L}\p{N}._-]+/gu, '');
   const slug = (state.nominal || '5000').replace(/[^\dA-Za-z_-]+/g, '') || 'cert';
-  return `certificate-${slug}`;
+  return custom ? `${custom}_${slug}` : `certificate-${slug}`;
 }
 
 function triggerDownload(blob, filename) {
@@ -1911,7 +1912,7 @@ function uint8ToBase64(bytes) {
   return btoa(bin);
 }
 
-// Download PDF
+// Download PDF (shown when opened in regular browser)
 const btnDownloadPdf = document.getElementById('btnDownloadPdf');
 btnDownloadPdf.addEventListener('click', async () => {
   btnDownloadPdf.disabled = true;
@@ -1920,30 +1921,13 @@ btnDownloadPdf.addEventListener('click', async () => {
   try {
     const pdfBytes = await generatePdfBytes();
     triggerDownload(new Blob([pdfBytes], { type: 'application/pdf' }), getFileBase() + '.pdf');
-    showStatus('✓ PDF сертифікат сформовано (A5, 300 DPI)', 'ok');
+    showStatus('✓ PDF сертифікат сформовано', 'ok');
   } catch (err) {
     showStatus('❌ Помилка генерації PDF: ' + err.message, 'err');
   } finally {
     btnDownloadPdf.disabled = false;
     btnDownloadPdf.innerHTML = orig;
   }
-});
-
-// Download Vector SVG
-document.getElementById('btnDownloadSvg').addEventListener('click', () => {
-  const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + buildCertificateSVG();
-  triggerDownload(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), getFileBase() + '.svg');
-  showStatus('✓ Векторний SVG завантажено', 'ok');
-});
-
-// Download PNG 300 DPI
-document.getElementById('btnDownloadPng').addEventListener('click', async () => {
-  await fontsLoadedPromise;
-  const canvas = renderToCanvas();
-  canvas.toBlob(blob => {
-    triggerDownload(blob, getFileBase() + '.png');
-    showStatus('✓ PNG 300 DPI завантажено', 'ok');
-  }, 'image/png');
 });
 
 /* ══════════════════════════════════════════════════════════════
@@ -1960,6 +1944,7 @@ if (tg) {
 
 if (tgUserId) {
   btnSendTg.classList.remove('hidden');
+  btnDownloadPdf.classList.add('hidden');
   btnSendTg.addEventListener('click', async () => {
     btnSendTg.disabled = true;
     const orig = btnSendTg.innerHTML;
