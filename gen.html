@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Генератор сертифікатів — Час для себе</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+  <style>
+    @font-face {
+      font-family: 'TTNooks';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/timetome/main/TTNooks-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TTNooks';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/timetome/main/TTNooks-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TTNooks';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/timetome/main/TTNooks-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0c0e1a;
+      --surface: #141827;
+      --surface-2: #1c2236;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-focus: #4d8cff;
+      --text: #f3f5fc;
+      --muted: #939db8;
+      --accent: #4d8cff;
+      --accent-hover: #3b76e8;
+      --success: #34c77b;
+      --danger: #e55353;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--tg-theme-bg-color, var(--bg));
+      color: var(--tg-theme-text-color, var(--text));
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ── PREVIEW PANEL ── */
+    .preview-pane {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1754 / 2480;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #1b1e2e;
+    }
+
+    .preview-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .preview-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    /* ── CONTROLS PANEL ── */
+    .controls {
+      background: var(--tg-theme-secondary-bg-color, var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .font-status {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(77, 140, 255, 0.14);
+      color: #8eb7ff;
+      white-space: nowrap;
+      border: 1px solid rgba(77, 140, 255, 0.25);
+    }
+
+    .font-status.ready {
+      background: rgba(52, 199, 123, 0.14);
+      color: #6ce3a4;
+      border-color: rgba(52, 199, 123, 0.28);
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .nominal-row {
+      display: grid;
+      grid-template-columns: 1fr 74px;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="url"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .nominal-input {
+      font-size: 20px !important;
+      letter-spacing: 0.02em;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .chip:hover { border-color: rgba(255, 255, 255, 0.28); }
+    .chip:active { transform: scale(0.97); }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── SEGMENTED CONTROL ── */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    /* ── COLOR PRESETS ── */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .preset-btn:active { transform: scale(0.97); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(77, 140, 255, 0.28);
+    }
+
+    .preset-swatch {
+      width: 34px;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      forced-color-adjust: none;
+    }
+
+    .preset-swatch span { flex: 1; height: 100%; }
+
+    /* ── HSL COLOR WHEEL ── */
+    .wheel-box {
+      display: grid;
+      grid-template-columns: 152px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      touch-action: none;
+      user-select: none;
+      forced-color-adjust: none;
+    }
+
+    .wheel-wrap canvas {
+      width: 152px;
+      height: 152px;
+      display: block;
+      cursor: crosshair;
+      border-radius: 50%;
+    }
+
+    .hsl-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-head strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      forced-color-adjust: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #0c0e1a;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .palette-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tone-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .tone-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      forced-color-adjust: none;
+    }
+
+    /* ── DATES ── */
+    .dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* ── ADVANCED DETAILS ── */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '▾'; font-size: 14px; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(180deg); }
+    .details-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ── ACTION BUTTONS ── */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 11px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.1s, background 0.15s;
+    }
+
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-tg { background: #26a5e4; color: #fff; }
+    .btn-tg:hover:not(:disabled) { background: #1e93ce; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      padding: 10px 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .status-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-banner.show { display: flex; }
+    .status-banner.ok {
+      background: rgba(52, 199, 123, 0.14);
+      border: 1px solid rgba(52, 199, 123, 0.35);
+      color: #7eeab1;
+    }
+    .status-banner.err {
+      background: rgba(229, 83, 83, 0.14);
+      border: 1px solid rgba(229, 83, 83, 0.35);
+      color: #ff9c9c;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    /* ── MOBILE / TELEGRAM MINI APP ── */
+    @media (max-width: 899px) {
+      .app {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 10px 12px 28px;
+      }
+
+      .preview-pane {
+        position: static;
+      }
+
+      .preview-frame {
+        max-width: 260px;
+      }
+
+      .wheel-box {
+        grid-template-columns: 136px 1fr;
+        gap: 12px;
+      }
+
+      .wheel-wrap,
+      .wheel-wrap canvas {
+        width: 136px;
+        height: 136px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<main class="app">
+  <!-- LIVE VECTOR PREVIEW -->
+  <section class="preview-pane" aria-label="Попередній перегляд сертифіката">
+    <div class="preview-frame" id="previewFrame"></div>
+    <div class="preview-meta">
+      <span class="preview-badge">Формат A5 · 148 × 210 мм</span>
+      <span class="preview-badge">300 DPI PDF + Vector SVG</span>
+      <span class="preview-badge" id="metaLink">QR + Barcode: t.me/pro_telo_niko</span>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="controls" aria-label="Налаштування сертифіката">
+    <div class="panel-header">
+      <div>
+        <h1 class="panel-title">Генератор сертифікатів</h1>
+        <p class="panel-subtitle">Студія масажу «Час для себе»</p>
+      </div>
+      <span class="font-status" id="fontStatus">Шрифти…</span>
+    </div>
+
+    <!-- Nominal -->
+    <div class="section">
+      <div class="label-row">
+        <label class="field-label" for="inpNominal">Номінал сертифіката</label>
+        <span style="font-size:11px;color:var(--muted);">TTNooks Bold / Black</span>
+      </div>
+      <div class="nominal-row">
+        <input type="text" id="inpNominal" class="nominal-input" value="5000" inputmode="numeric" maxlength="10" placeholder="5000" />
+        <input type="text" id="inpCurrency" value="₴" maxlength="4" aria-label="Валюта" style="text-align:center;font-size:18px;" />
+      </div>
+      <div class="chips" id="nominalChips">
+        <button type="button" class="chip" data-val="2500">2 500 ₴</button>
+        <button type="button" class="chip active" data-val="5000">5 000 ₴</button>
+        <button type="button" class="chip" data-val="7500">7 500 ₴</button>
+        <button type="button" class="chip" data-val="9000">9 000 ₴</button>
+      </div>
+    </div>
+
+    <!-- Digit font weight -->
+    <div class="section">
+      <span class="field-label">Накреслення цифр і заголовків</span>
+      <div class="segmented" role="group" aria-label="Вага шрифту цифр">
+        <button type="button" class="seg-btn active" data-weight="900">TTNooks Black</button>
+        <button type="button" class="seg-btn" data-weight="700">TTNooks Bold</button>
+      </div>
+    </div>
+
+    <!-- Color Presets + HSL Wheel -->
+    <div class="section">
+      <div class="label-row">
+        <span class="field-label">Колір (пресети або коло HUE / HSL)</span>
+      </div>
+      <div class="presets-grid" id="presetGrid">
+        <button type="button" class="preset-btn" data-preset="cocoa">
+          <span class="preset-swatch">
+            <span style="background:#f5d9d5"></span>
+            <span style="background:#c09294"></span>
+            <span style="background:#7c5a5b"></span>
+          </span>
+          <span>Какао</span>
+        </button>
+        <button type="button" class="preset-btn active" data-preset="matcha">
+          <span class="preset-swatch">
+            <span style="background:#c4d18b"></span>
+            <span style="background:#57601f"></span>
+            <span style="background:#383f0c"></span>
+          </span>
+          <span>Матча</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="mustard">
+          <span class="preset-swatch">
+            <span style="background:#fcf0da"></span>
+            <span style="background:#f7b638"></span>
+            <span style="background:#780115"></span>
+          </span>
+          <span>Бамбл</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="cranberry">
+          <span class="preset-swatch">
+            <span style="background:#c8bbe7"></span>
+            <span style="background:#645aca"></span>
+            <span style="background:#3730a2"></span>
+          </span>
+          <span>Айс-латте</span>
+        </button>
+      </div>
+
+      <div class="wheel-box">
+        <div class="wheel-wrap" id="wheelWrap">
+          <canvas id="hslWheel" width="304" height="304" aria-label="Колесо вибору відтінку HUE"></canvas>
+        </div>
+        <div class="hsl-sliders">
+          <div class="slider-group">
+            <div class="slider-head"><span>Відтінок (H)</span><strong id="valH">68°</strong></div>
+            <input type="range" id="rngH" min="0" max="360" value="68" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Насиченість (S)</span><strong id="valS">64%</strong></div>
+            <input type="range" id="rngS" min="8" max="98" value="64" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Світлість (L)</span><strong id="valL">22%</strong></div>
+            <input type="range" id="rngL" min="12" max="46" value="22" />
+          </div>
+        </div>
+      </div>
+
+      <div class="palette-preview">
+        <div class="tone-pill"><span class="tone-dot" id="dotDark"></span><span id="hexDark">#383f0c</span></div>
+        <div class="tone-pill"><span class="tone-dot" id="dotCard"></span><span id="hexCard">#57601f</span></div>
+        <div class="tone-pill"><span class="tone-dot" id="dotLight"></span><span id="hexLight">#c4d18b</span></div>
+      </div>
+    </div>
+
+    <!-- Validity Dates -->
+    <div class="section">
+      <div class="label-row">
+        <span class="field-label">Термін дії</span>
+        <div class="chips">
+          <button type="button" class="chip" id="btnMonths6" style="padding:3px 8px;font-size:11px;">+6 міс</button>
+          <button type="button" class="chip" id="btnMonths12" style="padding:3px 8px;font-size:11px;">+1 рік</button>
+        </div>
+      </div>
+      <div class="dates-grid">
+        <div>
+          <label class="mini-label" for="inpDateFrom">Дата видачі</label>
+          <input type="text" id="inpDateFrom" maxlength="12" placeholder="05.10.2026" />
+        </div>
+        <div>
+          <label class="mini-label" for="inpDateTo">Дійсний до</label>
+          <input type="text" id="inpDateTo" maxlength="12" placeholder="05.10.2027" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced -->
+    <details>
+      <summary>Додатково (QR / Barcode / рік)</summary>
+      <div class="details-body">
+        <div>
+          <label class="mini-label" for="inpLink">Посилання у QR-код і штрихкод</label>
+          <input type="url" id="inpLink" value="https://t.me/pro_telo_niko" />
+        </div>
+        <div>
+          <label class="mini-label" for="inpYear">Рік у футері</label>
+          <input type="text" id="inpYear" value="2026" maxlength="4" inputmode="numeric" />
+        </div>
+      </div>
+    </details>
+
+    <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button type="button" class="btn btn-tg hidden" id="btnSendTg">
+        <span>✈️ Отримати PDF у Telegram</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnDownloadPdf">
+        <span>📄 Завантажити PDF (A5)</span>
+      </button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btnDownloadSvg">⬇️ Векторний SVG</button>
+        <button type="button" class="btn btn-secondary" id="btnDownloadPng">🖼️ PNG 300 DPI</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════
+   1. EXACT CERTIFICATE CONSTANTS (A5 300 DPI: 1754 × 2480)
+══════════════════════════════════════════════════════════════ */
+const W = 1754;
+const H = 2480;
+const PDF_W_PT = 419.53; // 148mm
+const PDF_H_PT = 595.28; // 210mm
+
+const ICON_PATHS = [
+  'M2.25,38.75C6.16,43.3,9,45,10.64,44.05c1.48-.85,2-.26,4.81,4.5C21.52,59,31.27,65.27,44.65,67.22l6.56.94-2.37,4.49c-5.47,10.69-5.27,22.6.59,34.11,3.27,6.43,3.56,7.53,2.18,8.33-2,1.15-2,4,.26,8.63l1.7,3.53L84.25,109.8C118.57,90.24,117,91.5,111.32,86.12c-2-1.85-3.88-2.72-5.48-2.48-2.22.36-2.88-.18-6.79-6.13C92.12,67,82.36,61.3,70.35,60.51L65,60.17l2.71-6.31C72.38,42.68,72,32.63,66.31,21.24c-2.62-5.31-3.25-7.6-2.47-8,1.64-.95,1.64-5.34.07-9.64L62.66,0,31.35,18.16,0,36.33ZM60.86,7.65c.59,1.62-1.43,2.91-25.07,17C10,39.82,8.59,40.54,6.9,37.82c-.2-.35,11.76-7.63,26.55-16.21C58.5,7,60.25,6.12,60.82,7.61ZM43.67,27.45C50.29,29.5,51,37.74,45.12,43.71c-5.27,5.26-5.47,11.5-.51,14.86,8.71,6,20.17-5.68,18.85-19.13a18.33,18.33,0,0,0-13-15.82l-3-.94,5.79-3.36,5.88-3.41,3.52,6.86c5.9,11.38,5.7,22.59-.52,34.18-1.29,2.36-2.22,4.75-2.13,5.51s2.37,1.28,5,1.48c15.2.89,23.81,5.38,30.74,15.93l4.6,6.93-8,4.61a89.18,89.18,0,0,1-8,4.31,30,30,0,0,1-.46-3.78c-.3-6.3-6-9.58-13.2-7.61-5.82,1.53-10.57.12-12.19-3.68a33.1,33.1,0,0,1-1.43-5.06c-.45-3.56-4,3.38-4.51,9-.94,8.75,3.3,15.66,11.91,19.33l3.68,1.57-5.8,3.36-5.79,3.36-3.74-7.43c-2.81-5.65-3.76-8.68-4-12.92-.3-6.3,1.9-14.86,5.52-21.58,1.28-2.37,2.12-4.71,1.87-5.14s-3.14-.84-6.38-1C36.16,63.51,25,57.25,19,46.79l-3.26-5.63,12.56-7.34c11.68-6.77,12.6-7.19,15.38-6.37Zm8,22.4a2.68,2.68,0,0,1,.87,2.5c-.55,2-4.12,1.46-4.43-.67s1.84-3.15,3.54-1.83ZM76.19,91.53a2,2,0,1,1-2.74-.72,1.79,1.79,0,0,1,2.51.34h0A1.72,1.72,0,0,1,76.19,91.53ZM108.3,89.1c1,1.73.4,2.08-25.82,17.28S55.67,121.93,54.66,120.2s-.39-2.08,25.82-17.28S107.3,87.4,108.3,89.13Z',
+  'M38.9,35c-.36,2.18,1.2,3.47,3,2.41s1.5-3.18-.68-3.76C39.46,33.22,39.25,33.37,38.9,35Z',
+  'M63.6,75.63c-.92,1.81,1.45,3.9,3.18,2.9,1.9-1.11,1.59-3.24-.51-3.87A2.33,2.33,0,0,0,63.6,75.63Z',
+];
+
+// Exact PSD watermark layout (centers, sizes, opacities)
+const WATERMARKS = [
+  // Large faint background layer
+  { x: 353,  y: 779,  size: 138, op: 0.24 },
+  { x: 140,  y: 1319, size: 138, op: 0.24 },
+  { x: 353,  y: 1697, size: 138, op: 0.24 },
+  { x: 782,  y: 957,  size: 138, op: 0.34 },
+  { x: 995,  y: 1335, size: 138, op: 0.34 },
+  { x: 1429, y: 591,  size: 138, op: 0.24 },
+  { x: 1642, y: 969,  size: 138, op: 0.24 },
+  { x: 1588, y: 1494, size: 138, op: 0.24 },
+  // Medium crisp foreground layer
+  { x: 240,  y: 1059, size: 92,  op: 0.48 },
+  { x: 363,  y: 1453, size: 92,  op: 0.48 },
+  { x: 704,  y: 796,  size: 92,  op: 0.48 },
+  { x: 1147, y: 546,  size: 92,  op: 0.48 },
+  { x: 1397, y: 864,  size: 92,  op: 0.48 },
+  { x: 1518, y: 1254, size: 92,  op: 0.48 },
+  { x: 1075, y: 1504, size: 92,  op: 0.48 },
+  { x: 632,  y: 1755, size: 92,  op: 0.48 },
+];
+
+const PRESETS = {
+  cocoa:     { name: 'Какао',     nominal: '2500', h: 358, s: 18, l: 42, dark: '#7c5a5b', card: '#c09294', light: '#f5d9d5' },
+  matcha:    { name: 'Матча',     nominal: '5000', h: 68,  s: 68, l: 15, dark: '#383f0c', card: '#57601f', light: '#c4d18b' },
+  mustard:   { name: 'Бамбл',     nominal: '7500', h: 350, s: 98, l: 24, dark: '#780115', card: '#f7b638', light: '#fcf0da' },
+  cranberry: { name: 'Айс-латте', nominal: '9000', h: 244, s: 54, l: 41, dark: '#3730a2', card: '#645aca', light: '#c8bbe7' },
+};
+
+/* ══════════════════════════════════════════════════════════════
+   2. COLOR UTILITIES (HSL → HARMONIOUS 3-TONE PALETTE)
+══════════════════════════════════════════════════════════════ */
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function hslToHex(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  s = clamp(s, 0, 100) / 100;
+  l = clamp(l, 0, 100) / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60)      { r = c; g = x; b = 0; }
+  else if (h < 120){ r = x; g = c; b = 0; }
+  else if (h < 180){ r = 0; g = c; b = x; }
+  else if (h < 240){ r = 0; g = x; b = c; }
+  else if (h < 300){ r = x; g = 0; b = c; }
+  else             { r = c; g = 0; b = x; }
+  const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+  return '#' + toHex(r) + toHex(g) + toHex(b);
+}
+
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function derivePaletteFromHSL(h, s, l) {
+  const dark  = hslToHex(h, clamp(s, 10, 96), clamp(l, 12, 46));
+  const card  = hslToHex(h, clamp(s * 0.92 + 5, 14, 92), clamp(l + 18, 25, 66));
+  const light = hslToHex((h + 5) % 360, clamp(s * 0.72 + 8, 18, 72), clamp(l + 55, 72, 92));
+  return { dark, card, light };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. CODE 128B BARCODE ENCODER (Pure JS, ISO/IEC 15417)
+══════════════════════════════════════════════════════════════ */
+const CODE128_PATTERNS = [
+  '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+  '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+  '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+  '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+  '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+  '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+  '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+  '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+  '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+  '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+  '114131','311141','411131','211412','211214','211232','2331112'
+];
+
+function encodeCode128B(text) {
+  const safe = String(text || 'https://t.me/pro_telo_niko').replace(/[^\x20-\x7E]/g, '');
+  const codes = [104]; // Start Code B
+  let checksum = 104;
+  for (let i = 0; i < safe.length; i++) {
+    const val = safe.charCodeAt(i) - 32;
+    codes.push(val);
+    checksum += val * (i + 1);
+  }
+  codes.push(checksum % 103);
+  codes.push(106); // Stop
+
+  const bars = [];
+  let cursor = 0;
+  for (const code of codes) {
+    const pat = CODE128_PATTERNS[code];
+    for (let i = 0; i < pat.length; i++) {
+      const w = Number(pat[i]);
+      if (i % 2 === 0) bars.push({ x: cursor, w });
+      cursor += w;
+    }
+  }
+  return { bars, totalModules: cursor };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4. QR CODE ENCODER (Pure JS, ISO/IEC 18004, Versions 1–6, EC-M)
+══════════════════════════════════════════════════════════════ */
+const QR_VER_M = [
+  null,
+  { size: 21, totalData: 16,  blocks: [{ data: 16, ec: 10 }], align: [] },
+  { size: 25, totalData: 28,  blocks: [{ data: 28, ec: 16 }], align: [6, 18] },
+  { size: 29, totalData: 44,  blocks: [{ data: 44, ec: 26 }], align: [6, 22] },
+  { size: 33, totalData: 64,  blocks: [{ data: 32, ec: 18 }, { data: 32, ec: 18 }], align: [6, 26] },
+  { size: 37, totalData: 86,  blocks: [{ data: 43, ec: 24 }, { data: 43, ec: 24 }], align: [6, 30] },
+  { size: 41, totalData: 108, blocks: [{ data: 27, ec: 16 }, { data: 27, ec: 16 }, { data: 27, ec: 16 }, { data: 27, ec: 16 }], align: [6, 34] },
+];
+
+const GF_EXP = new Uint8Array(512);
+const GF_LOG = new Uint8Array(256);
+(function initGF() {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    GF_EXP[i] = x;
+    GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+})();
+
+function gfMul(a, b) {
+  return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+}
+
+function rsGenerator(degree) {
+  let poly = [1];
+  for (let i = 0; i < degree; i++) {
+    const next = new Array(poly.length + 1).fill(0);
+    const factor = GF_EXP[i];
+    for (let j = 0; j < poly.length; j++) {
+      next[j] ^= poly[j];
+      next[j + 1] ^= gfMul(poly[j], factor);
+    }
+    poly = next;
+  }
+  return poly;
+}
+
+function rsRemainder(data, ecCount) {
+  const gen = rsGenerator(ecCount);
+  const res = new Uint8Array(ecCount);
+  for (const byte of data) {
+    const factor = byte ^ res[0];
+    res.copyWithin(0, 1);
+    res[ecCount - 1] = 0;
+    for (let i = 0; i < ecCount; i++) {
+      res[i] ^= gfMul(gen[i + 1], factor);
+    }
+  }
+  return Array.from(res);
+}
+
+function qrFormatBits(mask) {
+  // EC level M = 00 -> 2-bit EC + 3-bit mask
+  const data = (0b00 << 3) | (mask & 7);
+  let rem = data << 10;
+  for (let i = 4; i >= 0; i--) {
+    if (rem & (1 << (i + 10))) rem ^= 0b10100110111 << i;
+  }
+  return ((data << 10) | rem) ^ 0b101010000010010;
+}
+
+function encodeQR(text) {
+  const bytes = Array.from(new TextEncoder().encode(String(text || 'https://t.me/pro_telo_niko')));
+  let ver = 1;
+  while (ver <= 6 && bytes.length + 2 > QR_VER_M[ver].totalData) ver++;
+  if (ver > 6) {
+    ver = 6;
+    bytes.length = QR_VER_M[6].totalData - 2;
+  }
+  const spec = QR_VER_M[ver];
+  const n = spec.size;
+
+  // Build bit stream: Byte mode (0100) + 8-bit length + bytes + terminator + pad
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  const maxBits = spec.totalData * 8;
+  for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const codewords = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    codewords.push(b);
+  }
+  const pads = [0xec, 0x11];
+  let pi = 0;
+  while (codewords.length < spec.totalData) codewords.push(pads[pi++ % 2]);
+
+  // Split blocks & compute Reed-Solomon EC
+  const dataBlocks = [], ecBlocks = [];
+  let offset = 0;
+  for (const blk of spec.blocks) {
+    const slice = codewords.slice(offset, offset + blk.data);
+    offset += blk.data;
+    dataBlocks.push(slice);
+    ecBlocks.push(rsRemainder(slice, blk.ec));
+  }
+
+  // Interleave
+  const finalBytes = [];
+  const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+  for (let i = 0; i < maxDataLen; i++) {
+    for (const blk of dataBlocks) if (i < blk.length) finalBytes.push(blk[i]);
+  }
+  const maxEcLen = Math.max(...ecBlocks.map(b => b.length));
+  for (let i = 0; i < maxEcLen; i++) {
+    for (const blk of ecBlocks) if (i < blk.length) finalBytes.push(blk[i]);
+  }
+
+  // Matrix & function mask
+  const mat = Array.from({ length: n }, () => new Uint8Array(n));
+  const fn  = Array.from({ length: n }, () => new Uint8Array(n));
+
+  const setFn = (r, c, v) => {
+    if (r >= 0 && r < n && c >= 0 && c < n) { mat[r][c] = v ? 1 : 0; fn[r][c] = 1; }
+  };
+
+  // Finder patterns + separators
+  const placeFinder = (tr, tc) => {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        const dark = inside && (
+          dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+          (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+        );
+        setFn(tr + dr, tc + dc, dark);
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, n - 7);
+  placeFinder(n - 7, 0);
+
+  // Timing patterns
+  for (let i = 8; i < n - 8; i++) {
+    setFn(6, i, i % 2 === 0);
+    setFn(i, 6, i % 2 === 0);
+  }
+
+  // Alignment patterns
+  for (const ar of spec.align) {
+    for (const ac of spec.align) {
+      if (fn[ar][ac]) continue;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+          setFn(ar + dr, ac + dc, dark);
+        }
+      }
+    }
+  }
+
+  // Reserve format info + dark module (preserve timing pattern intersections at row/col 6)
+  for (let i = 0; i < 9; i++) {
+    if (i !== 6) { setFn(8, i, 0); setFn(i, 8, 0); }
+  }
+  for (let i = 0; i < 8; i++) { setFn(8, n - 1 - i, 0); setFn(n - 1 - i, 8, 0); }
+  setFn(4 * ver + 9, 8, 1);
+
+  // Place data bits (zigzag)
+  const finalBits = [];
+  for (const b of finalBytes) for (let i = 7; i >= 0; i--) finalBits.push((b >> i) & 1);
+
+  let bi = 0;
+  let upward = true;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < n; step++) {
+      const r = upward ? n - 1 - step : step;
+      for (let dx = 0; dx < 2; dx++) {
+        const c = right - dx;
+        if (!fn[r][c]) {
+          mat[r][c] = bi < finalBits.length ? finalBits[bi++] : 0;
+        }
+      }
+    }
+    upward = !upward;
+  }
+
+  const maskFns = [
+    (r, c) => (r + c) % 2 === 0,
+    (r, c) => r % 2 === 0,
+    (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+  ];
+
+  function applyMask(mIdx) {
+    const out = mat.map(row => Uint8Array.from(row));
+    const mf = maskFns[mIdx];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (!fn[r][c] && mf(r, c)) out[r][c] ^= 1;
+      }
+    }
+    const fmt = qrFormatBits(mIdx);
+    const fmtBit = i => (fmt >> i) & 1;
+    // Top-left format
+    const tlCoords = [
+      [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
+      [7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]
+    ];
+    for (let i = 0; i < 15; i++) {
+      const [r, c] = tlCoords[i];
+      out[r][c] = fmtBit(14 - i);
+    }
+    // Bottom-left & top-right format
+    for (let i = 0; i < 7; i++) out[n - 1 - i][8] = fmtBit(14 - i);
+    for (let i = 0; i < 8; i++) out[8][n - 8 + i] = fmtBit(7 - i);
+    return out;
+  }
+
+  function penalty(m) {
+    let score = 0;
+    for (let r = 0; r < n; r++) {
+      let run = 1;
+      for (let c = 1; c < n; c++) {
+        if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score++; }
+        else run = 1;
+      }
+    }
+    for (let c = 0; c < n; c++) {
+      let run = 1;
+      for (let r = 1; r < n; r++) {
+        if (m[r][c] === m[r - 1][c]) { run++; if (run === 5) score += 3; else if (run > 5) score++; }
+        else run = 1;
+      }
+    }
+    for (let r = 0; r < n - 1; r++) {
+      for (let c = 0; c < n - 1; c++) {
+        const s = m[r][c] + m[r][c + 1] + m[r + 1][c] + m[r + 1][c + 1];
+        if (s === 0 || s === 4) score += 3;
+      }
+    }
+    return score;
+  }
+
+  let best = null, bestScore = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const candidate = applyMask(m);
+    const sc = penalty(candidate);
+    if (sc < bestScore) { bestScore = sc; best = candidate; }
+  }
+  return { size: n, matrix: best };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   5. PURE-JS A5 PDF WRITER (ISO PDF 1.4 wrapping 300 DPI JPEG)
+══════════════════════════════════════════════════════════════ */
+function buildA5PdfFromJpeg(jpegBytes, imgW, imgH) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const offsets = [0];
+
+  function pushStr(s) {
+    const b = enc.encode(s);
+    chunks.push(b);
+    offset += b.length;
+  }
+  function pushBytes(b) {
+    chunks.push(b);
+    offset += b.length;
+  }
+
+  pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+  // 1: Catalog
+  offsets.push(offset);
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  // 2: Pages
+  offsets.push(offset);
+  pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+  // 3: Page (A5: 419.53 x 595.28 pt)
+  offsets.push(offset);
+  pushStr(
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W_PT} ${PDF_H_PT}] ` +
+    `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+  );
+
+  // 4: Image XObject (DCTDecode = native JPEG)
+  offsets.push(offset);
+  pushStr(
+    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
+    `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+  );
+  pushBytes(jpegBytes);
+  pushStr('\nendstream\nendobj\n');
+
+  // 5: Page Content Stream
+  const stream = `q\n${PDF_W_PT} 0 0 ${PDF_H_PT} 0 0 cm\n/Im0 Do\nQ\n`;
+  offsets.push(offset);
+  pushStr(`5 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`);
+
+  // Cross-reference table
+  const xrefOffset = offset;
+  pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  }
+
+  pushStr(
+    `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
+  );
+
+  const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+  const out = new Uint8Array(totalLen);
+  let p = 0;
+  for (const c of chunks) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   6. APPLICATION STATE
+══════════════════════════════════════════════════════════════ */
+function fmtDate(d) {
+  return String(d.getDate()).padStart(2, '0') + '.' +
+         String(d.getMonth() + 1).padStart(2, '0') + '.' +
+         d.getFullYear();
+}
+
+const today = new Date();
+const nextYear = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
+
+const urlParams = new URLSearchParams(window.location.search);
+const initNominal = (urlParams.get('amount') || '5000').replace(/[^\d\s]/g, '').trim() || '5000';
+
+const state = {
+  nominal: initNominal,
+  currency: '₴',
+  digitWeight: 900,
+  h: PRESETS.matcha.h,
+  s: PRESETS.matcha.s,
+  l: PRESETS.matcha.l,
+  colors: { dark: PRESETS.matcha.dark, card: PRESETS.matcha.card, light: PRESETS.matcha.light },
+  activePreset: 'matcha',
+  dateFrom: fmtDate(today),
+  dateTo: fmtDate(nextYear),
+  link: 'https://t.me/pro_telo_niko',
+  year: String(today.getFullYear()),
+};
+
+// Match preset if query passed exact amount
+for (const [key, p] of Object.entries(PRESETS)) {
+  if (p.nominal === state.nominal.replace(/\s+/g, '')) {
+    state.activePreset = key;
+    state.h = p.h; state.s = p.s; state.l = p.l;
+    state.colors = { dark: p.dark, card: p.card, light: p.light };
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   7. VECTOR SVG BUILDER (EXACT MATCH TO PSD)
+══════════════════════════════════════════════════════════════ */
+function escXml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function starPath(cx, cy, r) {
+  const ir = r * 0.28;
+  return `M${cx},${cy - r} Q${cx + ir},${cy - ir} ${cx + r},${cy} Q${cx + ir},${cy + ir} ${cx},${cy + r} Q${cx - ir},${cy + ir} ${cx - r},${cy} Q${cx - ir},${cy - ir} ${cx},${cy - r} Z`;
+}
+
+function getNominalLabel() {
+  const num = state.nominal.trim() || '5000';
+  const cur = state.currency.trim();
+  return cur ? `${num} ${cur}` : num;
+}
+
+function getNominalScale(label) {
+  const len = label.length;
+  if (len <= 6) return 1;
+  return Math.max(0.66, 6 / len);
+}
+
+const TICKER_WORDS = ['терапія', 'стоун', 'спа', 'массаж', 'голки', 'світло'];
+const _measureCanvas = document.createElement('canvas');
+const _measureCtx = _measureCanvas.getContext('2d');
+
+function layoutTickerLine() {
+  const fontSize = 92;
+  const starR = 23;
+  const gap = 22; // space between word edge and star tip
+  _measureCtx.font = `400 ${fontSize}px TTNooks, Georgia, serif`;
+
+  const widths = TICKER_WORDS.map(w => _measureCtx.measureText(w).width);
+  const starStep = gap + starR * 2 + gap;
+  const totalW = widths.reduce((a, b) => a + b, 0) + (TICKER_WORDS.length - 1) * starStep;
+
+  let cursor = (W - totalW) / 2;
+  const words = [];
+  const stars = [];
+
+  for (let i = 0; i < TICKER_WORDS.length; i++) {
+    const ww = widths[i];
+    words.push({ text: TICKER_WORDS[i], x: cursor + ww / 2 });
+    cursor += ww;
+    if (i < TICKER_WORDS.length - 1) {
+      stars.push({ cx: cursor + gap + starR, cy: 325, r: starR });
+      cursor += starStep;
+    }
+  }
+  return { fontSize, words, stars };
+}
+
+function buildCertificateSVG() {
+  const { dark, card, light } = state.colors;
+  const label = getNominalLabel();
+  const labelScale = getNominalScale(label);
+  const dw = state.digitWeight;
+  const link = state.link.trim() || 'https://t.me/pro_telo_niko';
+
+  // Watermarks markup
+  const wmMarkup = WATERMARKS.map(wm => {
+    const fs = Math.round(wm.size * labelScale);
+    return `<text x="0" y="0" transform="translate(${wm.x},${wm.y}) rotate(-30)" text-anchor="middle" dominant-baseline="central" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="${fs}" fill="${dark}" fill-opacity="${wm.op}">${escXml(label)}</text>`;
+  }).join('\n        ');
+
+  // Ticker words & stars measured cleanly from real TTNooks metrics (zero overlap)
+  const ticker = layoutTickerLine();
+  const tickerWordsSvg = ticker.words.map(w =>
+    `<text x="${w.x.toFixed(1)}" y="346" text-anchor="middle" font-family="TTNooks, Georgia, serif" font-weight="400" font-size="${ticker.fontSize}">${escXml(w.text)}</text>`
+  ).join('\n    ');
+  const tickerStars = ticker.stars.map(s => `<path d="${starPath(Number(s.cx.toFixed(1)), s.cy, s.r)}" />`).join('\n    ');
+
+  // Code 128B Barcode
+  const bc = encodeCode128B(link);
+  const bcX = 33, bcY = 1988, bcW = 1272, bcH = 303;
+  const modW = bcW / bc.totalModules;
+  const bcRects = bc.bars.map(b =>
+    `<rect x="${(bcX + b.x * modW).toFixed(2)}" y="${bcY}" width="${(b.w * modW + 0.15).toFixed(2)}" height="${bcH}" />`
+  ).join('');
+
+  // QR Code
+  const qr = encodeQR(link);
+  const qrX = 1403, qrY = 1988, qrS = 305;
+  const cell = qrS / qr.size;
+  let qrPathD = '';
+  for (let r = 0; r < qr.size; r++) {
+    for (let c = 0; c < qr.size; c++) {
+      if (qr.matrix[r][c]) {
+        const x = (qrX + c * cell).toFixed(2);
+        const y = (qrY + r * cell).toFixed(2);
+        const s = (cell + 0.18).toFixed(2);
+        qrPathD += `M${x},${y}h${s}v${s}h-${s}Z`;
+      }
+    }
+  }
+
+  // Logo icon transform (Icon.svg viewBox 114.47 x 127.25 scaled x4.24 centered at 877, 1149)
+  const iconScale = 4.24;
+  const iconTx = (877 - (114.47 * iconScale) / 2).toFixed(2);
+  const iconTy = (1149 - (127.25 * iconScale) / 2).toFixed(2);
+  const iconPathsSvg = ICON_PATHS.map(d => `<path d="${d}" />`).join('');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  <defs>
+    <!-- Horizontal edge fade for subtitle ticker -->
+    <linearGradient id="tickerFade" x1="0" y1="0" x2="${W}" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="${dark}" stop-opacity="0.06" />
+      <stop offset="16%"  stop-color="${dark}" stop-opacity="1" />
+      <stop offset="84%"  stop-color="${dark}" stop-opacity="1" />
+      <stop offset="100%" stop-color="${dark}" stop-opacity="0.06" />
+    </linearGradient>
+
+    <!-- Soft edge fade over watermark nominal area -->
+    <linearGradient id="wmEdgeFade" x1="73" y1="0" x2="1681" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="${card}" stop-opacity="0.72" />
+      <stop offset="22%"  stop-color="${card}" stop-opacity="0" />
+      <stop offset="78%"  stop-color="${card}" stop-opacity="0" />
+      <stop offset="100%" stop-color="${card}" stop-opacity="0.62" />
+    </linearGradient>
+
+    <!-- Clip middle nominal band inside dashed lines -->
+    <clipPath id="midBandClip">
+      <rect x="73" y="685" width="1608" height="929" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer background -->
+  <rect x="0" y="0" width="${W}" height="${H}" fill="${dark}" />
+
+  <!-- Top Header Panel -->
+  <rect x="0" y="-178" width="${W}" height="591" rx="115" ry="115" fill="${light}" />
+  <text x="877" y="198" text-anchor="middle" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="152" letter-spacing="4" fill="${dark}">ЧАС ДЛЯ СЕБЕ</text>
+
+  <!-- Subtitle Ticker Line with Edge Fade -->
+  <g fill="url(#tickerFade)">
+    ${tickerWordsSvg}
+    ${tickerStars}
+  </g>
+
+  <!-- Inner Certificate Card -->
+  <rect x="73" y="496" width="1608" height="1310" rx="102" ry="102" fill="${card}" />
+
+  <!-- Card Header + Corner Stars -->
+  <g fill="${dark}" fill-opacity="0.45">
+    <path d="${starPath(156, 586, 39)}" />
+    <path d="${starPath(1598, 586, 39)}" />
+  </g>
+  <text x="877" y="611" text-anchor="middle" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="72" letter-spacing="2" fill="${dark}">ПОДАРУНКОВИЙ СЕРТИФІКАТ</text>
+
+  <!-- Top & Bottom Dashed Dividers -->
+  <line x1="73" y1="681" x2="1681" y2="681" stroke="${dark}" stroke-width="11" stroke-dasharray="28 18" />
+  <line x1="73" y1="1618" x2="1681" y2="1618" stroke="${dark}" stroke-width="11" stroke-dasharray="28 18" />
+
+  <!-- Middle Band: Rotated Nominals + Fade + Center Logo -->
+  <g clip-path="url(#midBandClip)">
+    ${wmMarkup}
+    <rect x="73" y="685" width="1608" height="929" fill="url(#wmEdgeFade)" />
+
+    <!-- Center Logo Halo + Badge + Hourglass -->
+    <rect x="542" y="814" width="670" height="670" rx="158" ry="158" fill="${card}" transform="rotate(-30 877 1149)" />
+    <rect x="607" y="879" width="540" height="540" rx="122" ry="122" fill="${dark}" transform="rotate(-30 877 1149)" />
+    <g transform="translate(${iconTx},${iconTy}) scale(${iconScale})" fill="${card}">
+      ${iconPathsSvg}
+    </g>
+  </g>
+
+  <!-- Validity Dates -->
+  <text x="144"  y="1734" text-anchor="start" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="66" letter-spacing="1" fill="${dark}">${escXml(state.dateFrom)}</text>
+  <text x="1610" y="1734" text-anchor="end"   font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="66" letter-spacing="1" fill="${dark}">${escXml(state.dateTo)}</text>
+
+  <!-- Bottom Footer Panel -->
+  <rect x="0" y="1889" width="${W}" height="591" fill="${light}" />
+
+  <!-- Code 128B Barcode -->
+  <g fill="${dark}">${bcRects}</g>
+
+  <!-- QR Code -->
+  <path d="${qrPathD}" fill="${dark}" />
+
+  <!-- Legal Footer Text (TTNooks Regular) -->
+  <g fill="${dark}" font-family="TTNooks, Georgia, serif" font-weight="400" font-size="33" text-anchor="middle">
+    <text x="877" y="2342">Персональний подарунковий сертифікат, не підлягає поверненню та обміну. Використання згідно</text>
+    <text x="877" y="2382">з правилами студії. Дійсний до вказаної дати, після чого втрачає силу. Копіювання заборонено.</text>
+    <text x="877" y="2436">Всі права захищені. ${escXml(state.year)} «Час для себе»</text>
+  </g>
+</svg>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   8. 300 DPI CANVAS 2D RENDERER (iOS / Android / Desktop 100% WYSIWYG)
+══════════════════════════════════════════════════════════════ */
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawStar(ctx, cx, cy, r) {
+  const ir = r * 0.28;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.quadraticCurveTo(cx + ir, cy - ir, cx + r, cy);
+  ctx.quadraticCurveTo(cx + ir, cy + ir, cx, cy + r);
+  ctx.quadraticCurveTo(cx - ir, cy + ir, cx - r, cy);
+  ctx.quadraticCurveTo(cx - ir, cy - ir, cx, cy - r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function renderToCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  const { dark, card, light } = state.colors;
+  const label = getNominalLabel();
+  const labelScale = getNominalScale(label);
+  const dw = state.digitWeight;
+  const link = state.link.trim() || 'https://t.me/pro_telo_niko';
+
+  // 1. Outer background
+  ctx.fillStyle = dark;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Top Header Panel
+  ctx.fillStyle = light;
+  drawRoundedRect(ctx, 0, -178, W, 591, 115);
+  ctx.fill();
+
+  // Header Title
+  ctx.fillStyle = dark;
+  ctx.font = `${dw} 152px TTNooks, Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '4px';
+  ctx.fillText('ЧАС ДЛЯ СЕБЕ', 877, 198);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+  // Subtitle Ticker with horizontal fade gradient (exact measured layout matching SVG)
+  const ticker = layoutTickerLine();
+  const tickerGrad = ctx.createLinearGradient(0, 0, W, 0);
+  tickerGrad.addColorStop(0,    hexToRgba(dark, 0.06));
+  tickerGrad.addColorStop(0.16, hexToRgba(dark, 1));
+  tickerGrad.addColorStop(0.84, hexToRgba(dark, 1));
+  tickerGrad.addColorStop(1,    hexToRgba(dark, 0.06));
+  ctx.fillStyle = tickerGrad;
+  ctx.font = `400 ${ticker.fontSize}px TTNooks, Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  for (const w of ticker.words) ctx.fillText(w.text, w.x, 346);
+  for (const s of ticker.stars) drawStar(ctx, s.cx, s.cy, s.r);
+
+  // 3. Inner Certificate Card
+  ctx.fillStyle = card;
+  drawRoundedRect(ctx, 73, 496, 1608, 1310, 102);
+  ctx.fill();
+
+  // Corner Stars
+  ctx.save();
+  ctx.fillStyle = dark;
+  ctx.globalAlpha = 0.45;
+  drawStar(ctx, 156, 586, 39);
+  drawStar(ctx, 1598, 586, 39);
+  ctx.restore();
+
+  // Card Title
+  ctx.fillStyle = dark;
+  ctx.font = `${dw} 72px TTNooks, Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+  ctx.fillText('ПОДАРУНКОВИЙ СЕРТИФІКАТ', 877, 611);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+  // Dashed Dividers
+  ctx.save();
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 11;
+  ctx.setLineDash([28, 18]);
+  ctx.beginPath();
+  ctx.moveTo(73, 681);  ctx.lineTo(1681, 681);
+  ctx.moveTo(73, 1618); ctx.lineTo(1681, 1618);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Middle Band (Clipped)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(73, 685, 1608, 929);
+  ctx.clip();
+
+  // Watermarks
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = dark;
+  for (const wm of WATERMARKS) {
+    const fs = Math.round(wm.size * labelScale);
+    ctx.save();
+    ctx.globalAlpha = wm.op;
+    ctx.translate(wm.x, wm.y);
+    ctx.rotate(-Math.PI / 6);
+    ctx.font = `${dw} ${fs}px TTNooks, Georgia, serif`;
+    ctx.fillText(label, 0, 0);
+    ctx.restore();
+  }
+
+  // Edge fade over watermarks
+  const wmFade = ctx.createLinearGradient(73, 0, 1681, 0);
+  wmFade.addColorStop(0,    hexToRgba(card, 0.72));
+  wmFade.addColorStop(0.22, hexToRgba(card, 0));
+  wmFade.addColorStop(0.78, hexToRgba(card, 0));
+  wmFade.addColorStop(1,    hexToRgba(card, 0.62));
+  ctx.fillStyle = wmFade;
+  ctx.fillRect(73, 685, 1608, 929);
+
+  // Center Logo Halo + Badge
+  ctx.save();
+  ctx.translate(877, 1149);
+  ctx.rotate(-Math.PI / 6);
+  ctx.fillStyle = card;
+  drawRoundedRect(ctx, -335, -335, 670, 670, 158);
+  ctx.fill();
+  ctx.fillStyle = dark;
+  drawRoundedRect(ctx, -270, -270, 540, 540, 122);
+  ctx.fill();
+  ctx.restore();
+
+  // Hourglass Vector Icon
+  const iconScale = 4.24;
+  ctx.save();
+  ctx.translate(877 - (114.47 * iconScale) / 2, 1149 - (127.25 * iconScale) / 2);
+  ctx.scale(iconScale, iconScale);
+  ctx.fillStyle = card;
+  for (const d of ICON_PATHS) ctx.fill(new Path2D(d));
+  ctx.restore();
+
+  ctx.restore(); // end middle clip
+
+  // 5. Validity Dates
+  ctx.fillStyle = dark;
+  ctx.font = `${dw} 66px TTNooks, Georgia, serif`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillText(state.dateFrom, 144, 1734);
+  ctx.textAlign = 'right';
+  ctx.fillText(state.dateTo, 1610, 1734);
+
+  // 6. Footer Panel
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 1889, W, 591);
+
+  // Code 128B Barcode
+  const bc = encodeCode128B(link);
+  const modW = 1272 / bc.totalModules;
+  ctx.fillStyle = dark;
+  for (const b of bc.bars) {
+    ctx.fillRect(33 + b.x * modW, 1988, b.w * modW + 0.25, 303);
+  }
+
+  // QR Code
+  const qr = encodeQR(link);
+  const cell = 305 / qr.size;
+  for (let r = 0; r < qr.size; r++) {
+    for (let c = 0; c < qr.size; c++) {
+      if (qr.matrix[r][c]) {
+        ctx.fillRect(1403 + c * cell, 1988 + r * cell, cell + 0.3, cell + 0.3);
+      }
+    }
+  }
+
+  // Legal Text (TTNooks Regular)
+  ctx.fillStyle = dark;
+  ctx.font = '400 33px TTNooks, Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Персональний подарунковий сертифікат, не підлягає поверненню та обміну. Використання згідно', 877, 2342);
+  ctx.fillText('з правилами студії. Дійсний до вказаної дати, після чого втрачає силу. Копіювання заборонено.', 877, 2382);
+  ctx.fillText(`Всі права захищені. ${state.year} «Час для себе»`, 877, 2436);
+
+  return canvas;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   9. INTERACTIVE HUE / HSL COLOR WHEEL
+══════════════════════════════════════════════════════════════ */
+const wheelCanvas = document.getElementById('hslWheel');
+const wheelCtx = wheelCanvas.getContext('2d');
+
+function drawHueWheel() {
+  const size = wheelCanvas.width; // 304 (2x retina)
+  const cx = size / 2, cy = size / 2;
+  const outerR = size * 0.47;
+  const innerR = size * 0.31;
+  const midR   = (outerR + innerR) / 2;
+
+  wheelCtx.clearRect(0, 0, size, size);
+
+  // Hue ring (360 wedges)
+  for (let deg = 0; deg < 360; deg++) {
+    const a1 = ((deg - 1) * Math.PI) / 180;
+    const a2 = ((deg + 1) * Math.PI) / 180;
+    wheelCtx.beginPath();
+    wheelCtx.arc(cx, cy, outerR, a1, a2);
+    wheelCtx.arc(cx, cy, innerR, a2, a1, true);
+    wheelCtx.closePath();
+    wheelCtx.fillStyle = `hsl(${deg}, ${clamp(state.s, 30, 100)}%, 52%)`;
+    wheelCtx.fill();
+  }
+
+  // Inner live 3-tone preview circle
+  const coreR = innerR - 10;
+  wheelCtx.save();
+  wheelCtx.beginPath();
+  wheelCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+  wheelCtx.clip();
+  wheelCtx.fillStyle = state.colors.light;
+  wheelCtx.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 0.55);
+  wheelCtx.fillStyle = state.colors.dark;
+  wheelCtx.fillRect(cx - coreR, cy - coreR + coreR * 0.55, coreR * 2, coreR * 1.45);
+  wheelCtx.fillStyle = state.colors.card;
+  wheelCtx.beginPath();
+  wheelCtx.arc(cx, cy + 12, coreR * 0.52, 0, Math.PI * 2);
+  wheelCtx.fill();
+  wheelCtx.restore();
+
+  // Subtle border on inner circle
+  wheelCtx.beginPath();
+  wheelCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+  wheelCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+  wheelCtx.lineWidth = 2;
+  wheelCtx.stroke();
+
+  // Handle thumb on hue ring
+  const rad = (state.h * Math.PI) / 180;
+  const hx = cx + Math.cos(rad) * midR;
+  const hy = cy + Math.sin(rad) * midR;
+  wheelCtx.beginPath();
+  wheelCtx.arc(hx, hy, 13, 0, Math.PI * 2);
+  wheelCtx.fillStyle = `hsl(${state.h}, 85%, 52%)`;
+  wheelCtx.fill();
+  wheelCtx.lineWidth = 4;
+  wheelCtx.strokeStyle = '#ffffff';
+  wheelCtx.stroke();
+}
+
+function updateHueFromPointer(e) {
+  const rect = wheelCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left - rect.width / 2;
+  const y = e.clientY - rect.top - rect.height / 2;
+  let deg = Math.round((Math.atan2(y, x) * 180) / Math.PI);
+  if (deg < 0) deg += 360;
+  state.h = deg;
+  state.activePreset = null;
+  state.colors = derivePaletteFromHSL(state.h, state.s, state.l);
+  syncColorUI();
+  renderPreview();
+}
+
+let draggingWheel = false;
+wheelCanvas.addEventListener('pointerdown', (e) => {
+  draggingWheel = true;
+  wheelCanvas.setPointerCapture(e.pointerId);
+  updateHueFromPointer(e);
+});
+wheelCanvas.addEventListener('pointermove', (e) => {
+  if (draggingWheel) updateHueFromPointer(e);
+});
+wheelCanvas.addEventListener('pointerup', () => { draggingWheel = false; });
+wheelCanvas.addEventListener('pointercancel', () => { draggingWheel = false; });
+
+/* ══════════════════════════════════════════════════════════════
+   10. UI SYNC & CONTROLS WIRING
+══════════════════════════════════════════════════════════════ */
+const previewFrame = document.getElementById('previewFrame');
+const inpNominal   = document.getElementById('inpNominal');
+const inpCurrency  = document.getElementById('inpCurrency');
+const inpDateFrom  = document.getElementById('inpDateFrom');
+const inpDateTo    = document.getElementById('inpDateTo');
+const inpLink      = document.getElementById('inpLink');
+const inpYear      = document.getElementById('inpYear');
+const rngH         = document.getElementById('rngH');
+const rngS         = document.getElementById('rngS');
+const rngL         = document.getElementById('rngL');
+const statusBanner = document.getElementById('statusBanner');
+
+function showStatus(msg, type) {
+  statusBanner.textContent = msg;
+  statusBanner.className = 'status-banner show ' + type;
+}
+
+function renderPreview() {
+  previewFrame.innerHTML = buildCertificateSVG();
+}
+
+function syncColorUI() {
+  rngH.value = state.h;
+  rngS.value = state.s;
+  rngL.value = state.l;
+  document.getElementById('valH').textContent = state.h + '°';
+  document.getElementById('valS').textContent = state.s + '%';
+  document.getElementById('valL').textContent = state.l + '%';
+
+  rngH.style.background = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
+  rngS.style.background = `linear-gradient(to right, hsl(${state.h}, 8%, 45%), hsl(${state.h}, 98%, 48%))`;
+  rngL.style.background = `linear-gradient(to right, hsl(${state.h}, ${state.s}%, 12%), hsl(${state.h}, ${state.s}%, 52%))`;
+
+  document.getElementById('dotDark').style.background  = state.colors.dark;
+  document.getElementById('dotCard').style.background  = state.colors.card;
+  document.getElementById('dotLight').style.background = state.colors.light;
+  document.getElementById('hexDark').textContent  = state.colors.dark;
+  document.getElementById('hexCard').textContent  = state.colors.card;
+  document.getElementById('hexLight').textContent = state.colors.light;
+
+  document.querySelectorAll('#presetGrid .preset-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.preset === state.activePreset);
+  });
+
+  drawHueWheel();
+}
+
+function syncNominalChips() {
+  const clean = state.nominal.replace(/\s+/g, '');
+  document.querySelectorAll('#nominalChips .chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.val === clean);
+  });
+}
+
+// Init input values
+inpNominal.value  = state.nominal;
+inpCurrency.value = state.currency;
+inpDateFrom.value = state.dateFrom;
+inpDateTo.value   = state.dateTo;
+inpLink.value     = state.link;
+inpYear.value     = state.year;
+
+inpNominal.addEventListener('input', () => {
+  state.nominal = inpNominal.value;
+  syncNominalChips();
+  renderPreview();
+});
+
+inpCurrency.addEventListener('input', () => {
+  state.currency = inpCurrency.value;
+  renderPreview();
+});
+
+document.querySelectorAll('#nominalChips .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    state.nominal = chip.dataset.val;
+    inpNominal.value = state.nominal;
+    syncNominalChips();
+    renderPreview();
+  });
+});
+
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.digitWeight = Number(btn.dataset.weight);
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderPreview();
+  });
+});
+
+document.querySelectorAll('#presetGrid .preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    state.activePreset = btn.dataset.preset;
+    state.h = p.h; state.s = p.s; state.l = p.l;
+    state.colors = { dark: p.dark, card: p.card, light: p.light };
+    syncColorUI();
+    renderPreview();
+  });
+});
+
+function onSliderChange() {
+  state.h = Number(rngH.value);
+  state.s = Number(rngS.value);
+  state.l = Number(rngL.value);
+  state.activePreset = null;
+  state.colors = derivePaletteFromHSL(state.h, state.s, state.l);
+  syncColorUI();
+  renderPreview();
+}
+rngH.addEventListener('input', onSliderChange);
+rngS.addEventListener('input', onSliderChange);
+rngL.addEventListener('input', onSliderChange);
+
+inpDateFrom.addEventListener('input', () => { state.dateFrom = inpDateFrom.value; renderPreview(); });
+inpDateTo.addEventListener('input', () => { state.dateTo = inpDateTo.value; renderPreview(); });
+
+function addMonthsToDateFrom(months) {
+  const m = state.dateFrom.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  const base = m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date();
+  const target = new Date(base.getFullYear(), base.getMonth() + months, base.getDate());
+  state.dateTo = fmtDate(target);
+  inpDateTo.value = state.dateTo;
+  renderPreview();
+}
+document.getElementById('btnMonths6').addEventListener('click', () => addMonthsToDateFrom(6));
+document.getElementById('btnMonths12').addEventListener('click', () => addMonthsToDateFrom(12));
+
+inpLink.addEventListener('input', () => {
+  state.link = inpLink.value.trim() || 'https://t.me/pro_telo_niko';
+  document.getElementById('metaLink').textContent = 'QR + Barcode: ' + state.link.replace(/^https?:\/\//, '');
+  renderPreview();
+});
+inpYear.addEventListener('input', () => { state.year = inpYear.value; renderPreview(); });
+
+/* ══════════════════════════════════════════════════════════════
+   11. FONT LOADING & EXPORT (PDF / SVG / PNG / TELEGRAM)
+══════════════════════════════════════════════════════════════ */
+let fontsLoadedPromise = (async () => {
+  const badge = document.getElementById('fontStatus');
+  try {
+    await Promise.all([
+      document.fonts.load('400 40px TTNooks'),
+      document.fonts.load('700 40px TTNooks'),
+      document.fonts.load('900 40px TTNooks'),
+    ]);
+    await document.fonts.ready;
+    badge.textContent = '✓ TTNooks готово';
+    badge.classList.add('ready');
+    renderPreview();
+  } catch (e) {
+    badge.textContent = 'Системний шрифт';
+  }
+})();
+
+async function generatePdfBytes() {
+  await fontsLoadedPromise;
+  const canvas = renderToCanvas();
+  const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+  const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+  return buildA5PdfFromJpeg(jpegBytes, W, H);
+}
+
+function getFileBase() {
+  const slug = (state.nominal || '5000').replace(/[^\dA-Za-z_-]+/g, '') || 'cert';
+  return `certificate-${slug}`;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
+
+function uint8ToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+// Download PDF
+const btnDownloadPdf = document.getElementById('btnDownloadPdf');
+btnDownloadPdf.addEventListener('click', async () => {
+  btnDownloadPdf.disabled = true;
+  const orig = btnDownloadPdf.innerHTML;
+  btnDownloadPdf.innerHTML = '<span class="spinner"></span><span>Генеруємо PDF…</span>';
+  try {
+    const pdfBytes = await generatePdfBytes();
+    triggerDownload(new Blob([pdfBytes], { type: 'application/pdf' }), getFileBase() + '.pdf');
+    showStatus('✓ PDF сертифікат сформовано (A5, 300 DPI)', 'ok');
+  } catch (err) {
+    showStatus('❌ Помилка генерації PDF: ' + err.message, 'err');
+  } finally {
+    btnDownloadPdf.disabled = false;
+    btnDownloadPdf.innerHTML = orig;
+  }
+});
+
+// Download Vector SVG
+document.getElementById('btnDownloadSvg').addEventListener('click', () => {
+  const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + buildCertificateSVG();
+  triggerDownload(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), getFileBase() + '.svg');
+  showStatus('✓ Векторний SVG завантажено', 'ok');
+});
+
+// Download PNG 300 DPI
+document.getElementById('btnDownloadPng').addEventListener('click', async () => {
+  await fontsLoadedPromise;
+  const canvas = renderToCanvas();
+  canvas.toBlob(blob => {
+    triggerDownload(blob, getFileBase() + '.png');
+    showStatus('✓ PNG 300 DPI завантажено', 'ok');
+  }, 'image/png');
+});
+
+/* ══════════════════════════════════════════════════════════════
+   12. TELEGRAM MINI APP INTEGRATION
+══════════════════════════════════════════════════════════════ */
+const tg = window.Telegram?.WebApp;
+const tgUserId = tg?.initDataUnsafe?.user?.id || null;
+const btnSendTg = document.getElementById('btnSendTg');
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+if (tgUserId) {
+  btnSendTg.classList.remove('hidden');
+  btnSendTg.addEventListener('click', async () => {
+    btnSendTg.disabled = true;
+    const orig = btnSendTg.innerHTML;
+    btnSendTg.innerHTML = '<span class="spinner"></span><span>Надсилаємо PDF у чат…</span>';
+    try {
+      const pdfBytes = await generatePdfBytes();
+      const apiBase = window.location.hostname.includes('vercel.app')
+        ? ''
+        : 'https://ttmbot-theta.vercel.app';
+      const res = await fetch(`${apiBase}/api/send-cert`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chatId: tgUserId,
+          filename: getFileBase() + '.pdf',
+          pdfBase64: uint8ToBase64(pdfBytes),
+          caption: `🎁 Подарунковий сертифікат — ${getNominalLabel()}\n📅 ${state.dateFrom} — ${state.dateTo}`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Помилка відправки');
+      showStatus('✓ PDF надіслано у ваш чат Telegram!', 'ok');
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } catch (err) {
+      showStatus('❌ ' + err.message, 'err');
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    } finally {
+      btnSendTg.disabled = false;
+      btnSendTg.innerHTML = orig;
+    }
+  });
+}
+
+// Initial render
+syncColorUI();
+syncNominalChips();
+renderPreview();
+</script>
+</body>
+</html>

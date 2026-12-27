@@ -50,9 +50,10 @@ async function isSubscribed(userId) {
 }
 
 /* ─── Subscribe prompt ─── */
-async function subscribePrompt(chatId) {
+async function subscribePrompt(chatId, payload = null) {
   const channelUrl = `https://t.me/${CHANNEL.replace('@', '')}`;
   const token = process.env.BOT_TOKEN;
+  const checkCb = payload ? `check_sub:${payload}` : 'check_sub';
 
   const html =
     `👋 Привіт! Це бот студії масажу <b>Час для себе</b>.\n\n` +
@@ -70,7 +71,7 @@ async function subscribePrompt(chatId) {
         rich_message: { html },
         reply_markup: {
           inline_keyboard: [[
-            { text: 'Перевірити підписку', callback_data: 'check_sub', style: 'success' }
+            { text: 'Перевірити підписку', callback_data: checkCb, style: 'success' }
           ]]
         }
       })
@@ -87,8 +88,38 @@ async function subscribePrompt(chatId) {
           inline_keyboard: [[
             { text: '📢 Підписатись', url: channelUrl }
           ], [
-            { text: '✅ Перевірити підписку', callback_data: 'check_sub' }
+            { text: '✅ Перевірити підписку', callback_data: checkCb }
           ]]
+        }
+      }
+    );
+  }
+}
+
+/* ─── Send fake 5% lottery promo (not stored in Sheets) ─── */
+async function sendSite5Promo(bot, chatId) {
+  const token = process.env.BOT_TOKEN;
+  try {
+    await sendRichMsg(token, chatId,
+      `<p>🎉 <b>Вітаємо!</b></p>` +
+      `<p>Ви виграли <b>знижку 5%</b> на будь-який масаж!</p>` +
+      `<blockquote>Назвіть цей промокод майстру при записі: <code>SITE5</code></blockquote>`,
+      [
+        [{ text: 'Записатись на прийом', callback_data: 'book', style: 'primary' }],
+        [{ text: 'Головне меню', callback_data: 'menu', style: 'secondary' }]
+      ]
+    );
+  } catch (err) {
+    console.error('site5 sendRichMsg failed, using fallback:', err.message);
+    await bot.sendMessage(chatId,
+      `🎉 Вітаємо!\n\nВи виграли *знижку 5%* на будь-який масаж!\n\nНазвіть промокод майстру при записі: \`SITE5\``,
+      {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: 'Записатись на прийом', callback_data: 'book' }],
+            [{ text: 'Головне меню', callback_data: 'menu' }]
+          ]
         }
       }
     );
@@ -144,20 +175,19 @@ function getSheets() {
 
 /* ─── Send Rich Message helper ─── */
 async function sendRichMsg(token, chatId, html, inlineButtons) {
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendRichMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        rich_message: { html },
-        reply_markup: { inline_keyboard: inlineButtons }
-      })
-    });
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.description);
-  } catch (err) {
-    console.error('sendRichMsg failed:', err.message);
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendRichMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      rich_message: { html },
+      reply_markup: { inline_keyboard: inlineButtons }
+    })
+  });
+  const data = await res.json();
+  if (!data.ok) {
+    console.error('sendRichMsg failed:', data.description);
+    throw new Error(data.description || 'sendRichMessage failed');
   }
 }
 
@@ -416,12 +446,17 @@ async function handleUpdate(update) {
     const userId = cq.from.id;
     const data   = cq.data;
 
-    /* Check subscription button */
-    if (data === 'check_sub') {
+    /* Check subscription button (preserves payload like check_sub:site5) */
+    if (data === 'check_sub' || data.startsWith('check_sub:')) {
+      const subPayload = data.includes(':') ? data.split(':')[1] : null;
       const ok = await isSubscribed(userId);
       if (ok) {
         await bot.answerCallbackQuery(cq.id, { text: '✅ Підписку підтверджено!' });
-        await sendMainMenu(bot, chatId);
+        if (subPayload === 'site5') {
+          await sendSite5Promo(bot, chatId);
+        } else {
+          await sendMainMenu(bot, chatId);
+        }
       } else {
         await bot.answerCallbackQuery(cq.id, {
           text: '❌ Підписку не знайдено. Підпишись і спробуй ще раз.',
@@ -680,44 +715,44 @@ async function handleUpdate(update) {
     console.log(`[/start] isSubscribed=${ok}, payload=${payload}`);
     
     if (!ok) { 
-      await subscribePrompt(chatId); 
+      await subscribePrompt(chatId, payload); 
       return; 
     }
     
-    // Handle site5 payload — show discount message
+    // Handle site5 payload — show fake 5% discount message (not recorded in table)
     if (payload === 'site5') {
       console.log('[/start] Showing site5 discount message');
-      const token = process.env.BOT_TOKEN;
-      try {
-        await sendRichMsg(token, chatId,
-          `<p>🎉 <b>Вітаємо!</b></p>` +
-          `<p>Ви виграли <b>знижку 5%</b> на будь-який масаж!</p>` +
-          `<blockquote>Назвіть цей промокод майстру при записі: <code>SITE5</code></blockquote>`,
-          [
-            [{ text: 'Записатись на прийом', callback_data: 'book', style: 'primary' }],
-            [{ text: 'Головне меню', callback_data: 'menu', style: 'secondary' }]
-          ]
-        );
-      } catch (err) {
-        console.error('site5 sendRichMsg failed:', err.message);
-        await bot.sendMessage(chatId,
-          `🎉 Вітаємо!\n\nВи виграли *знижку 5%* на будь-який масаж!\n\nНазвіть промокод майстру: \`SITE5\``,
-          {
-            parse_mode: 'Markdown',
-            reply_markup: {
-              inline_keyboard: [
-                [{ text: 'Записатись на прийом', callback_data: 'book' }],
-                [{ text: 'Головне меню', callback_data: 'menu' }]
-              ]
-            }
-          }
-        );
-      }
+      await sendSite5Promo(bot, chatId);
       return;
     }
     
     // Default /start behavior
     await sendMainMenu(bot, chatId);
+    return;
+  }
+
+  /* /gen [nominal] — open certificate generator Mini App */
+  if (text === '/gen' || text.startsWith('/gen ')) {
+    const amountArg = text.slice(4).trim().replace(/[^\d]/g, '');
+    const baseGenUrl = process.env.GEN_URL || 'https://ttmbot-theta.vercel.app/gen';
+    const genUrl = amountArg
+      ? `${baseGenUrl}${baseGenUrl.includes('?') ? '&' : '?'}amount=${encodeURIComponent(amountArg)}`
+      : baseGenUrl;
+
+    await bot.sendMessage(
+      chatId,
+      amountArg
+        ? `🎁 Генератор сертифікатів (номінал: *${amountArg} ₴*).\nНатисни кнопку нижче, щоб налаштувати колір і отримати PDF:`
+        : `🎁 *Генератор подарункових сертифікатів*\nНатисни кнопку нижче, щоб обрати номінал, колір і отримати готовий PDF:`,
+      {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [[
+            { text: '🎨 Відкрити генератор сертифікатів', web_app: { url: genUrl } }
+          ]]
+        }
+      }
+    );
     return;
   }
 
