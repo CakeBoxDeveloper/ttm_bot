@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
     return res.status(500).json({ ok: false, error: 'BOT_TOKEN not configured' });
   }
 
-  const { chatId, filename, pdfBase64, caption } = req.body || {};
+  const { chatId, filename, pdfBase64, thumbBase64, caption } = req.body || {};
   if (!chatId || !pdfBase64) {
     return res.status(400).json({ ok: false, error: 'chatId and pdfBase64 are required' });
   }
@@ -38,6 +38,14 @@ module.exports = async (req, res) => {
     form.append('chat_id', String(chatId));
     if (caption) form.append('caption', String(caption));
     form.append('document', new Blob([pdfBuf], { type: 'application/pdf' }), safeName);
+
+    // Attach JPEG thumbnail (<= 320x320) so Telegram shows a rich preview of the certificate
+    if (thumbBase64) {
+      const thumbBuf = Buffer.from(thumbBase64, 'base64');
+      if (thumbBuf.length > 0 && thumbBuf.length <= 200 * 1024) {
+        form.append('thumbnail', new Blob([thumbBuf], { type: 'image/jpeg' }), 'thumb.jpg');
+      }
+    }
 
     const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
       method: 'POST',

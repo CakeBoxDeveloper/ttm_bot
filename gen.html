@@ -1861,12 +1861,30 @@ let fontsLoadedPromise = (async () => {
   }
 })();
 
-async function generatePdfBytes() {
+async function generatePdfAndThumb() {
   await fontsLoadedPromise;
   const canvas = renderToCanvas();
   const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
   const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-  return buildA5PdfFromJpeg(jpegBytes, W, H);
+  const pdfBytes = buildA5PdfFromJpeg(jpegBytes, W, H);
+
+  // Telegram sendDocument thumbnail: JPEG, max 320x320, <= 200 KB
+  const thumbCanvas = document.createElement('canvas');
+  thumbCanvas.width = 226;
+  thumbCanvas.height = 320;
+  const tctx = thumbCanvas.getContext('2d');
+  tctx.imageSmoothingEnabled = true;
+  tctx.imageSmoothingQuality = 'high';
+  tctx.drawImage(canvas, 0, 0, 226, 320);
+  const thumbBlob = await new Promise(resolve => thumbCanvas.toBlob(resolve, 'image/jpeg', 0.85));
+  const thumbBytes = new Uint8Array(await thumbBlob.arrayBuffer());
+
+  return { pdfBytes, thumbBytes };
+}
+
+async function generatePdfBytes() {
+  const { pdfBytes } = await generatePdfAndThumb();
+  return pdfBytes;
 }
 
 function getFileBase() {
@@ -1947,7 +1965,7 @@ if (tgUserId) {
     const orig = btnSendTg.innerHTML;
     btnSendTg.innerHTML = '<span class="spinner"></span><span>Надсилаємо PDF у чат…</span>';
     try {
-      const pdfBytes = await generatePdfBytes();
+      const { pdfBytes, thumbBytes } = await generatePdfAndThumb();
       const apiBase = window.location.hostname.includes('vercel.app')
         ? ''
         : 'https://ttmbot-theta.vercel.app';
@@ -1958,6 +1976,7 @@ if (tgUserId) {
           chatId: tgUserId,
           filename: getFileBase() + '.pdf',
           pdfBase64: uint8ToBase64(pdfBytes),
+          thumbBase64: uint8ToBase64(thumbBytes),
           caption: `🎁 Подарунковий сертифікат — ${getNominalLabel()}\n📅 ${state.dateFrom} — ${state.dateTo}`,
         }),
       });
