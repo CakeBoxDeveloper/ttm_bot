@@ -604,37 +604,68 @@
       <span class="font-status" id="fontStatus">Шрифти…</span>
     </div>
 
-    <!-- Nominal or Procedure -->
+    <!-- Procedure & Nominal -->
     <div class="section">
       <div class="label-row">
-        <label class="field-label" for="inpNominal">Номінал або процедура</label>
-        <span style="font-size:11px;color:var(--muted);">TTNooks Bold / Black</span>
+        <label class="field-label" for="selProcedure">Тип сертифіката / процедура</label>
+        <span style="font-size:11px;color:var(--muted);">Заголовок + ціна з прайсу</span>
       </div>
-      <div class="nominal-row">
-        <input type="text" id="inpNominal" class="nominal-input" value="5000" maxlength="40" placeholder="5000 або назва процедури" />
-        <input type="text" id="inpCurrency" value="₴" maxlength="4" aria-label="Валюта" style="text-align:center;font-size:18px;" />
-      </div>
-      <select id="selProcedure" class="proc-select" aria-label="Обрати процедуру масажу">
-        <option value="">— Обрати процедуру зі списку —</option>
-        <optgroup label="Основні процедури">
-          <option value="Класичний масаж">Класичний масаж</option>
-          <option value="Антистрес">Антистрес</option>
-          <option value="Глибокий тканинний">Глибокий тканинний</option>
-          <option value="Стоун-масаж">Стоун-масаж</option>
-          <option value="Dry Needling">Dry Needling</option>
-          <option value="Терапія червоним світлом">Терапія червоним світлом</option>
-          <option value="СПА-програма">СПА-програма</option>
+      <select id="selProcedure" class="proc-select" aria-label="Обрати процедуру масажу з прайсу">
+        <option value="">— Грошовий сертифікат (на суму) —</option>
+        <optgroup label="Масаж">
+          <option value="m1"  data-title="Масаж голови" data-price="300">Масаж голови (20 хв) — 300 ₴</option>
+          <option value="m2"  data-title="Масаж голови + дарсонваль" data-price="750">Масаж голови + дарсонваль (30 хв) — 750 ₴</option>
+          <option value="m3"  data-title="Шийно-комірцева зона" data-price="350">Шийно-комірцева зона (20–25 хв) — 350 ₴</option>
+          <option value="m4"  data-title="Класичний масаж спини та шиї" data-price="600">Класичний масаж спини та шиї (40 хв) — 600 ₴</option>
+          <option value="m5"  data-title="Загальний класичний масаж" data-price="800">Загальний класичний масаж (60 хв) — 800 ₴</option>
+          <option value="m6"  data-title="Антистрес" data-price="700">Антистрес (60 хв) — 700 ₴</option>
+          <option value="m7"  data-title="Антистрес" data-price="1000">Антистрес (90 хв) — 1 000 ₴</option>
+          <option value="m8"  data-title="Класичний лімфодренаж" data-price="600">Класичний лімфодренаж (50 хв) — 600 ₴</option>
+          <option value="m9"  data-title="Масаж ніг та стоп" data-price="500">Масаж ніг та стоп (40 хв) — 500 ₴</option>
+          <option value="m10" data-title="Aroma Relax" data-price="900">Aroma Relax (90 хв) — 900 ₴</option>
+          <option value="m11" data-title="Глибокотканний масаж" data-price="800">Глибокотканний масаж (60 хв) — 800 ₴</option>
+          <option value="m12" data-title="Глибокотканний масаж" data-price="1100">Глибокотканний масаж (90 хв) — 1 100 ₴</option>
+          <option value="m13" data-title="Stretch Release Massage" data-price="1100">Stretch Release Massage (75 хв) — 1 100 ₴</option>
         </optgroup>
-        <optgroup label="Популярні сеанси">
-          <option value="Aroma Relax">Aroma Relax</option>
-          <option value="Масаж спини">Масаж спини</option>
-          <option value="Масаж голови">Масаж голови</option>
-          <option value="Масаж ніг і стоп">Масаж ніг і стоп</option>
-          <option value="Тайський масаж">Тайський масаж</option>
-          <option value="Перкусійний масаж">Перкусійний масаж</option>
-          <option value="Масаж обличчя">Масаж обличчя</option>
+        <optgroup label="Робота з тригерними точками">
+          <option value="t1"  data-title="Trigger Tonic" data-price="700">Trigger Tonic (30 хв) — 700 ₴</option>
+          <option value="t2"  data-title="Trigger Tonic" data-price="850">Trigger Tonic (45 хв) — 850 ₴</option>
+        </optgroup>
+        <optgroup label="Стоун та СПА">
+          <option value="s1"  data-title="Стоун-масаж стоп" data-price="450">Стоун-масаж стоп (25 хв) — 450 ₴</option>
+          <option value="s2"  data-title="Стоун-масаж ніг" data-price="600">Стоун-масаж ніг (30 хв) — 600 ₴</option>
+          <option value="s3"  data-title="Стоун-масаж спини" data-price="650">Стоун-масаж спини (40 хв) — 650 ₴</option>
+          <option value="s4"  data-title="Stone Massage — спина та шия" data-price="1100">Stone Massage — спина та шия (75 хв) — 1 100 ₴</option>
+          <option value="s5"  data-title="Stone Massage — усе тіло" data-price="1700">Stone Massage — усе тіло (90 хв) — 1 700 ₴</option>
+          <option value="s6"  data-title="SPA-програма" data-price="1800">SPA-програма (120 хв) — 1 800 ₴</option>
+          <option value="s7"  data-title="Баночний масаж спини" data-price="450">Статичний баночний масаж спини (40 хв) — 450 ₴</option>
+          <option value="s8"  data-title="Динамічний баночний масаж" data-price="600">Динамічний баночний масаж спини (40 хв) — 600 ₴</option>
+          <option value="s9"  data-title="Масаж спини + банки" data-price="900">Комбо: Класичний масаж спини + банки (60 хв) — 900 ₴</option>
+          <option value="s10" data-title="Масаж тіла + банки" data-price="1200">Комбо: Класичний масаж тіла + банки (90 хв) — 1 200 ₴</option>
+        </optgroup>
+        <optgroup label="Фізіотерапія">
+          <option value="f1"  data-title="Dry Needling" data-price="500">Dry Needling — одна зона (30 хв) — 500 ₴</option>
+          <option value="f2"  data-title="Dry Needling" data-price="800">Dry Needling — кілька зон (50 хв) — 800 ₴</option>
+          <option value="f3"  data-title="Масаж спини + Dry Needling" data-price="1000">Комбо: Масаж спини + Dry Needling (60 хв) — 1 000 ₴</option>
+          <option value="f4"  data-title="Терапія червоним світлом" data-price="350">Терапія червоним світлом (30 хв) — 350 ₴</option>
+          <option value="f5"  data-title="Терапія червоним світлом" data-price="600">Терапія червоним світлом (60 хв) — 600 ₴</option>
+          <option value="f6"  data-title="Aroma Relax + червоне світло" data-price="1050">Комбо: Aroma Relax + червоне світло (90 хв) — 1 050 ₴</option>
+          <option value="f7"  data-title="Перкусійний масаж" data-price="350">Перкусійний масаж — одна зона (20–25 хв) — 350 ₴</option>
+          <option value="f8"  data-title="Перкусійний масаж" data-price="500">Перкусійний масаж — загальний (30 хв) — 500 ₴</option>
+          <option value="f9"  data-title="Дарсонваль" data-price="250">Дарсонваль — одна зона (10–15 хв) — 250 ₴</option>
         </optgroup>
       </select>
+      <div>
+        <label class="mini-label" for="inpCardTitle">Назва на плашці (замість «ПОДАРУНКОВИЙ СЕРТИФІКАТ»)</label>
+        <input type="text" id="inpCardTitle" maxlength="48" placeholder="ПОДАРУНКОВИЙ СЕРТИФІКАТ" />
+      </div>
+      <div>
+        <label class="mini-label" for="inpNominal">Номінал / ціна на сертифікаті</label>
+        <div class="nominal-row">
+          <input type="text" id="inpNominal" class="nominal-input" value="5000" inputmode="numeric" maxlength="12" placeholder="5000" />
+          <input type="text" id="inpCurrency" value="₴" maxlength="4" aria-label="Валюта" style="text-align:center;font-size:18px;" />
+        </div>
+      </div>
       <div class="chips" id="nominalChips">
         <button type="button" class="chip" data-val="2500">2 500 ₴</button>
         <button type="button" class="chip active" data-val="5000">5 000 ₴</button>
@@ -792,26 +823,26 @@ const ICON_PATHS = [
   'M63.6,75.63c-.92,1.81,1.45,3.9,3.18,2.9,1.9-1.11,1.59-3.24-.51-3.87A2.33,2.33,0,0,0,63.6,75.63Z',
 ];
 
-// Exact PSD watermark layout (centers, sizes, opacities)
+// Exact PSD watermark layout (centers, sizes, opacities, and diagonal track metadata)
 const WATERMARKS = [
   // Large faint background layer
-  { x: 353,  y: 779,  size: 138, op: 0.24 },
-  { x: 140,  y: 1319, size: 138, op: 0.24 },
-  { x: 353,  y: 1697, size: 138, op: 0.24 },
-  { x: 782,  y: 957,  size: 138, op: 0.34 },
-  { x: 995,  y: 1335, size: 138, op: 0.34 },
-  { x: 1429, y: 591,  size: 138, op: 0.24 },
-  { x: 1642, y: 969,  size: 138, op: 0.24 },
-  { x: 1588, y: 1494, size: 138, op: 0.24 },
+  { x: 353,  y: 779,  size: 138, op: 0.24, dir:  0, baseSpan: 0 },
+  { x: 140,  y: 1319, size: 138, op: 0.24, dir: -1, baseSpan: 737 },
+  { x: 353,  y: 1697, size: 138, op: 0.24, dir: -1, baseSpan: 737 },
+  { x: 782,  y: 957,  size: 138, op: 0.34, dir:  0, baseSpan: 0 },
+  { x: 995,  y: 1335, size: 138, op: 0.34, dir:  0, baseSpan: 0 },
+  { x: 1429, y: 591,  size: 138, op: 0.24, dir:  1, baseSpan: 743 },
+  { x: 1642, y: 969,  size: 138, op: 0.24, dir:  1, baseSpan: 743 },
+  { x: 1588, y: 1494, size: 138, op: 0.24, dir:  0, baseSpan: 0 },
   // Medium crisp foreground layer
-  { x: 240,  y: 1059, size: 92,  op: 0.48 },
-  { x: 363,  y: 1453, size: 92,  op: 0.48 },
-  { x: 704,  y: 796,  size: 92,  op: 0.48 },
-  { x: 1147, y: 546,  size: 92,  op: 0.48 },
-  { x: 1397, y: 864,  size: 92,  op: 0.48 },
-  { x: 1518, y: 1254, size: 92,  op: 0.48 },
-  { x: 1075, y: 1504, size: 92,  op: 0.48 },
-  { x: 632,  y: 1755, size: 92,  op: 0.48 },
+  { x: 240,  y: 1059, size: 92,  op: 0.48, dir: -1, baseSpan: 533 },
+  { x: 363,  y: 1453, size: 92,  op: 0.48, dir: -1, baseSpan: 595, pairHalf: true },
+  { x: 704,  y: 796,  size: 92,  op: 0.48, dir:  0, baseSpan: 0 },
+  { x: 1147, y: 546,  size: 92,  op: 0.48, dir:  1, baseSpan: 509 },
+  { x: 1397, y: 864,  size: 92,  op: 0.48, dir:  1, baseSpan: 595, pairHalf: true },
+  { x: 1518, y: 1254, size: 92,  op: 0.48, dir:  1, baseSpan: 509 },
+  { x: 1075, y: 1504, size: 92,  op: 0.48, dir:  0, baseSpan: 0 },
+  { x: 632,  y: 1755, size: 92,  op: 0.48, dir: -1, baseSpan: 509 },
 ];
 
 const PRESETS = {
@@ -1245,7 +1276,10 @@ const nextYear = new Date(today.getFullYear() + 1, today.getMonth(), today.getDa
 const urlParams = new URLSearchParams(window.location.search);
 const initNominal = (urlParams.get('amount') || '5000').replace(/[^\d\s]/g, '').trim() || '5000';
 
+const DEFAULT_CARD_TITLE = 'ПОДАРУНКОВИЙ СЕРТИФІКАТ';
+
 const state = {
+  cardTitle: '',
   nominal: initNominal,
   currency: '₴',
   digitWeight: 900,
@@ -1296,12 +1330,55 @@ function getNominalLabel() {
 function getNominalScale(label) {
   const len = label.length;
   if (len <= 6) return 1;
-  return Math.max(0.36, 6.4 / len);
+  return Math.max(0.66, 6 / len);
 }
 
 const TICKER_WORDS = ['терапія', 'стоун', 'спа', 'массаж', 'голки', 'світло'];
 const _measureCanvas = document.createElement('canvas');
 const _measureCtx = _measureCanvas.getContext('2d');
+
+function getCardHeaderText() {
+  return (state.cardTitle.trim() || DEFAULT_CARD_TITLE).toLocaleUpperCase('uk-UA');
+}
+
+function layoutCardHeader() {
+  const text = getCardHeaderText();
+  const baseSize = 72;
+  const maxW = 1260; // safe span between left star (x=195) and right star (x=1559)
+  _measureCtx.font = `${state.digitWeight} ${baseSize}px TTNooks, Georgia, serif`;
+  const rawW = _measureCtx.measureText(text).width + Math.max(0, text.length - 1) * 2;
+  const scale = rawW > maxW ? Math.max(0.5, maxW / rawW) : 1;
+  const fontSize = Math.round(baseSize * scale);
+  const y = Math.round(586 + fontSize * 0.35);
+  return { text, fontSize, y };
+}
+
+const DIAG_UX = Math.cos(-Math.PI / 6); // +0.8660254
+const DIAG_UY = Math.sin(-Math.PI / 6); // -0.5
+
+function layoutWatermarks(label, dw, labelScale) {
+  const widthCache = {};
+  return WATERMARKS.map(wm => {
+    const fs = Math.round(wm.size * labelScale);
+    if (!wm.dir) return { x: wm.x, y: wm.y, fs, op: wm.op };
+
+    if (!(fs in widthCache)) {
+      _measureCtx.font = `${dw} ${fs}px TTNooks, Georgia, serif`;
+      widthCache[fs] = _measureCtx.measureText(label).width;
+    }
+    const textW = widthCache[fs];
+    const minGap = wm.size >= 120 ? 230 : 165;
+    const needed = wm.pairHalf ? (textW + minGap) / 2 : (textW + minGap);
+    const extra = Math.max(0, needed - wm.baseSpan);
+
+    return {
+      x: wm.x + wm.dir * extra * DIAG_UX,
+      y: wm.y + wm.dir * extra * DIAG_UY,
+      fs,
+      op: wm.op,
+    };
+  });
+}
 
 function layoutTickerLine() {
   const fontSize = 92;
@@ -1336,10 +1413,13 @@ function buildCertificateSVG() {
   const dw = state.digitWeight;
   const link = state.link.trim() || 'https://t.me/pro_telo_niko';
 
-  // Watermarks markup
-  const wmMarkup = WATERMARKS.map(wm => {
-    const fs = Math.round(wm.size * labelScale);
-    return `<text x="0" y="0" transform="translate(${wm.x},${wm.y}) rotate(-30)" text-anchor="middle" dominant-baseline="central" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="${fs}" fill="${dark}" fill-opacity="${wm.op}">${escXml(label)}</text>`;
+  // Card header (procedure name or ПОДАРУНКОВИЙ СЕРТИФІКАТ)
+  const cardHeader = layoutCardHeader();
+
+  // Watermarks markup (auto-spaced along -30° diagonals so long phrases never overlap)
+  const laidOutWms = layoutWatermarks(label, dw, labelScale);
+  const wmMarkup = laidOutWms.map(wm => {
+    return `<text x="0" y="0" transform="translate(${wm.x.toFixed(1)},${wm.y.toFixed(1)}) rotate(-30)" text-anchor="middle" dominant-baseline="central" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="${wm.fs}" fill="${dark}" fill-opacity="${wm.op}">${escXml(label)}</text>`;
   }).join('\n        ');
 
   // Ticker words & stars measured cleanly from real TTNooks metrics (zero overlap)
@@ -1424,7 +1504,7 @@ function buildCertificateSVG() {
     <path d="${starPath(156, 586, 39)}" />
     <path d="${starPath(1598, 586, 39)}" />
   </g>
-  <text x="877" y="611" text-anchor="middle" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="72" letter-spacing="2" fill="${dark}">ПОДАРУНКОВИЙ СЕРТИФІКАТ</text>
+  <text x="877" y="${cardHeader.y}" text-anchor="middle" font-family="TTNooks, Georgia, serif" font-weight="${dw}" font-size="${cardHeader.fontSize}" letter-spacing="2" fill="${dark}">${escXml(cardHeader.text)}</text>
 
   <!-- Top & Bottom Dashed Dividers -->
   <line x1="73" y1="681" x2="1681" y2="681" stroke="${dark}" stroke-width="11" stroke-dasharray="28 18" />
@@ -1551,13 +1631,14 @@ function renderToCanvas() {
   drawStar(ctx, 1598, 586, 39);
   ctx.restore();
 
-  // Card Title
+  // Card Title (procedure name or ПОДАРУНКОВИЙ СЕРТИФІКАТ)
+  const cardHeader = layoutCardHeader();
   ctx.fillStyle = dark;
-  ctx.font = `${dw} 72px TTNooks, Georgia, serif`;
+  ctx.font = `${dw} ${cardHeader.fontSize}px TTNooks, Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-  ctx.fillText('ПОДАРУНКОВИЙ СЕРТИФІКАТ', 877, 611);
+  ctx.fillText(cardHeader.text, 877, cardHeader.y);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
   // Dashed Dividers
@@ -1577,17 +1658,16 @@ function renderToCanvas() {
   ctx.rect(73, 685, 1608, 929);
   ctx.clip();
 
-  // Watermarks
+  // Watermarks (matching SVG auto-spacing)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = dark;
-  for (const wm of WATERMARKS) {
-    const fs = Math.round(wm.size * labelScale);
+  for (const wm of layoutWatermarks(label, dw, labelScale)) {
     ctx.save();
     ctx.globalAlpha = wm.op;
     ctx.translate(wm.x, wm.y);
     ctx.rotate(-Math.PI / 6);
-    ctx.font = `${dw} ${fs}px TTNooks, Georgia, serif`;
+    ctx.font = `${dw} ${wm.fs}px TTNooks, Georgia, serif`;
     ctx.fillText(label, 0, 0);
     ctx.restore();
   }
@@ -1807,27 +1887,37 @@ function syncColorUI() {
 }
 
 const selProcedure = document.getElementById('selProcedure');
+const inpCardTitle = document.getElementById('inpCardTitle');
 
 function syncNominalChips() {
   const clean = state.nominal.replace(/\s+/g, '');
+  const isMonetary = !state.cardTitle.trim();
   document.querySelectorAll('#nominalChips .chip').forEach(c => {
-    c.classList.toggle('active', c.dataset.val === clean);
+    c.classList.toggle('active', isMonetary && c.dataset.val === clean);
   });
   inpCurrency.classList.toggle('is-muted', !isNumericNominal(state.nominal));
-  if (selProcedure) {
-    const trimmed = state.nominal.trim();
-    const hasOpt = Array.from(selProcedure.options).some(o => o.value === trimmed);
-    selProcedure.value = hasOpt ? trimmed : '';
-  }
 }
 
 // Init input values
-inpNominal.value  = state.nominal;
-inpCurrency.value = state.currency;
-inpDateFrom.value = state.dateFrom;
-inpDateTo.value   = state.dateTo;
-inpLink.value     = state.link;
-inpYear.value     = state.year;
+inpCardTitle.value = state.cardTitle;
+inpNominal.value   = state.nominal;
+inpCurrency.value  = state.currency;
+inpDateFrom.value  = state.dateFrom;
+inpDateTo.value    = state.dateTo;
+inpLink.value      = state.link;
+inpYear.value      = state.year;
+
+inpCardTitle.addEventListener('input', () => {
+  state.cardTitle = inpCardTitle.value;
+  if (selProcedure) {
+    const selOpt = selProcedure.options[selProcedure.selectedIndex];
+    if (selOpt && selOpt.dataset.title !== state.cardTitle.trim()) {
+      selProcedure.value = '';
+    }
+  }
+  syncNominalChips();
+  renderPreview();
+});
 
 inpNominal.addEventListener('input', () => {
   state.nominal = inpNominal.value;
@@ -1837,9 +1927,16 @@ inpNominal.addEventListener('input', () => {
 
 if (selProcedure) {
   selProcedure.addEventListener('change', () => {
-    if (!selProcedure.value) return;
-    state.nominal = selProcedure.value;
-    inpNominal.value = state.nominal;
+    const opt = selProcedure.options[selProcedure.selectedIndex];
+    if (!opt || !opt.value) {
+      state.cardTitle = '';
+      inpCardTitle.value = '';
+    } else {
+      state.cardTitle = opt.dataset.title || '';
+      state.nominal = opt.dataset.price || state.nominal;
+      inpCardTitle.value = state.cardTitle;
+      inpNominal.value = state.nominal;
+    }
     syncNominalChips();
     renderPreview();
   });
@@ -1853,7 +1950,10 @@ inpCurrency.addEventListener('input', () => {
 document.querySelectorAll('#nominalChips .chip').forEach(chip => {
   chip.addEventListener('click', () => {
     state.nominal = chip.dataset.val;
+    state.cardTitle = '';
     inpNominal.value = state.nominal;
+    inpCardTitle.value = '';
+    if (selProcedure) selProcedure.value = '';
     syncNominalChips();
     renderPreview();
   });
@@ -1964,10 +2064,15 @@ function getFileBase() {
     .replace(/\.pdf$/i, '')
     .replace(/\s+/g, '_')
     .replace(/[^\p{L}\p{N}._-]+/gu, '');
-  const slug = (state.nominal || '5000')
+  const procSlug = state.cardTitle
     .trim()
     .replace(/\s+/g, '_')
-    .replace(/[^\p{L}\p{N}_-]+/gu, '') || 'cert';
+    .replace(/[^\p{L}\p{N}_-]+/gu, '');
+  const numSlug = (state.nominal || '5000')
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^\p{L}\p{N}_-]+/gu, '');
+  const slug = [procSlug, numSlug].filter(Boolean).join('_') || 'cert';
   return custom ? `${custom}_${slug}` : `certificate-${slug}`;
 }
 
@@ -2040,7 +2145,9 @@ if (tgUserId) {
           filename: getFileBase() + '.pdf',
           pdfBase64: uint8ToBase64(pdfBytes),
           thumbBase64: uint8ToBase64(thumbBytes),
-          caption: `🎁 Подарунковий сертифікат — ${getNominalLabel()}\n📅 ${state.dateFrom} — ${state.dateTo}`,
+          caption: state.cardTitle.trim()
+            ? `🎁 Сертифікат: ${state.cardTitle.trim()} (${getNominalLabel()})\n📅 ${state.dateFrom} — ${state.dateTo}`
+            : `🎁 Подарунковий сертифікат — ${getNominalLabel()}\n📅 ${state.dateFrom} — ${state.dateTo}`,
         }),
       });
       const data = await res.json();
