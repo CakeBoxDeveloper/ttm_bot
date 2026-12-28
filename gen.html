@@ -199,13 +199,43 @@
       transition: border-color 0.15s;
     }
 
-    input:focus {
+    input:focus,
+    select:focus {
       border-color: var(--border-focus);
     }
 
+    .proc-select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 34px 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2399a3ba' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      transition: border-color 0.15s;
+    }
+
+    .proc-select option,
+    .proc-select optgroup {
+      background: #171b2d;
+      color: #f4f6fb;
+    }
+
     .nominal-input {
-      font-size: 20px !important;
-      letter-spacing: 0.02em;
+      font-size: 18px !important;
+      letter-spacing: 0.01em;
+    }
+
+    #inpCurrency.is-muted {
+      opacity: 0.35;
     }
 
     .chips {
@@ -574,16 +604,37 @@
       <span class="font-status" id="fontStatus">Шрифти…</span>
     </div>
 
-    <!-- Nominal -->
+    <!-- Nominal or Procedure -->
     <div class="section">
       <div class="label-row">
-        <label class="field-label" for="inpNominal">Номінал сертифіката</label>
+        <label class="field-label" for="inpNominal">Номінал або процедура</label>
         <span style="font-size:11px;color:var(--muted);">TTNooks Bold / Black</span>
       </div>
       <div class="nominal-row">
-        <input type="text" id="inpNominal" class="nominal-input" value="5000" inputmode="numeric" maxlength="10" placeholder="5000" />
+        <input type="text" id="inpNominal" class="nominal-input" value="5000" maxlength="40" placeholder="5000 або назва процедури" />
         <input type="text" id="inpCurrency" value="₴" maxlength="4" aria-label="Валюта" style="text-align:center;font-size:18px;" />
       </div>
+      <select id="selProcedure" class="proc-select" aria-label="Обрати процедуру масажу">
+        <option value="">— Обрати процедуру зі списку —</option>
+        <optgroup label="Основні процедури">
+          <option value="Класичний масаж">Класичний масаж</option>
+          <option value="Антистрес">Антистрес</option>
+          <option value="Глибокий тканинний">Глибокий тканинний</option>
+          <option value="Стоун-масаж">Стоун-масаж</option>
+          <option value="Dry Needling">Dry Needling</option>
+          <option value="Терапія червоним світлом">Терапія червоним світлом</option>
+          <option value="СПА-програма">СПА-програма</option>
+        </optgroup>
+        <optgroup label="Популярні сеанси">
+          <option value="Aroma Relax">Aroma Relax</option>
+          <option value="Масаж спини">Масаж спини</option>
+          <option value="Масаж голови">Масаж голови</option>
+          <option value="Масаж ніг і стоп">Масаж ніг і стоп</option>
+          <option value="Тайський масаж">Тайський масаж</option>
+          <option value="Перкусійний масаж">Перкусійний масаж</option>
+          <option value="Масаж обличчя">Масаж обличчя</option>
+        </optgroup>
+      </select>
       <div class="chips" id="nominalChips">
         <button type="button" class="chip" data-val="2500">2 500 ₴</button>
         <button type="button" class="chip active" data-val="5000">5 000 ₴</button>
@@ -1230,8 +1281,14 @@ function starPath(cx, cy, r) {
   return `M${cx},${cy - r} Q${cx + ir},${cy - ir} ${cx + r},${cy} Q${cx + ir},${cy + ir} ${cx},${cy + r} Q${cx - ir},${cy + ir} ${cx - r},${cy} Q${cx - ir},${cy - ir} ${cx},${cy - r} Z`;
 }
 
+function isNumericNominal(val) {
+  const t = String(val || '').trim();
+  return t.length > 0 && /^[\d\s.,]+$/.test(t);
+}
+
 function getNominalLabel() {
   const num = state.nominal.trim() || '5000';
+  if (!isNumericNominal(num)) return num;
   const cur = state.currency.trim();
   return cur ? `${num} ${cur}` : num;
 }
@@ -1239,7 +1296,7 @@ function getNominalLabel() {
 function getNominalScale(label) {
   const len = label.length;
   if (len <= 6) return 1;
-  return Math.max(0.66, 6 / len);
+  return Math.max(0.36, 6.4 / len);
 }
 
 const TICKER_WORDS = ['терапія', 'стоун', 'спа', 'массаж', 'голки', 'світло'];
@@ -1749,11 +1806,19 @@ function syncColorUI() {
   drawHueWheel();
 }
 
+const selProcedure = document.getElementById('selProcedure');
+
 function syncNominalChips() {
   const clean = state.nominal.replace(/\s+/g, '');
   document.querySelectorAll('#nominalChips .chip').forEach(c => {
     c.classList.toggle('active', c.dataset.val === clean);
   });
+  inpCurrency.classList.toggle('is-muted', !isNumericNominal(state.nominal));
+  if (selProcedure) {
+    const trimmed = state.nominal.trim();
+    const hasOpt = Array.from(selProcedure.options).some(o => o.value === trimmed);
+    selProcedure.value = hasOpt ? trimmed : '';
+  }
 }
 
 // Init input values
@@ -1769,6 +1834,16 @@ inpNominal.addEventListener('input', () => {
   syncNominalChips();
   renderPreview();
 });
+
+if (selProcedure) {
+  selProcedure.addEventListener('change', () => {
+    if (!selProcedure.value) return;
+    state.nominal = selProcedure.value;
+    inpNominal.value = state.nominal;
+    syncNominalChips();
+    renderPreview();
+  });
+}
 
 inpCurrency.addEventListener('input', () => {
   state.currency = inpCurrency.value;
@@ -1889,7 +1964,10 @@ function getFileBase() {
     .replace(/\.pdf$/i, '')
     .replace(/\s+/g, '_')
     .replace(/[^\p{L}\p{N}._-]+/gu, '');
-  const slug = (state.nominal || '5000').replace(/[^\dA-Za-z_-]+/g, '') || 'cert';
+  const slug = (state.nominal || '5000')
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^\p{L}\p{N}_-]+/gu, '') || 'cert';
   return custom ? `${custom}_${slug}` : `certificate-${slug}`;
 }
 
