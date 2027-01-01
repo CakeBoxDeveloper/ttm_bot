@@ -2139,7 +2139,21 @@ if (btnSendEmail && inpEmail) {
     const orig = btnSendEmail.innerHTML;
     btnSendEmail.innerHTML = '<span class="spinner"></span><span>Надсилаємо…</span>';
     try {
-      const pdfBytes = await generatePdfBytes();
+      await fontsLoadedPromise;
+      const canvas = renderToCanvas();
+      const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+      const pdfBytes = buildA5PdfFromJpeg(new Uint8Array(await jpegBlob.arrayBuffer()), W, H);
+
+      const previewCanvas = document.createElement('canvas');
+      previewCanvas.width = 600;
+      previewCanvas.height = 848;
+      const pctx = previewCanvas.getContext('2d');
+      pctx.imageSmoothingEnabled = true;
+      pctx.imageSmoothingQuality = 'high';
+      pctx.drawImage(canvas, 0, 0, 600, 848);
+      const previewBlob = await new Promise(resolve => previewCanvas.toBlob(resolve, 'image/jpeg', 0.88));
+      const previewBytes = new Uint8Array(await previewBlob.arrayBuffer());
+
       const apiBase = window.location.hostname.includes('vercel.app')
         ? ''
         : 'https://ttmbot-theta.vercel.app';
@@ -2156,6 +2170,7 @@ if (btnSendEmail && inpEmail) {
           dateTo: state.dateTo,
           filename: getFileBase() + '.pdf',
           pdfBase64: uint8ToBase64(pdfBytes),
+          previewBase64: uint8ToBase64(previewBytes),
           colors: state.colors,
         }),
       });
