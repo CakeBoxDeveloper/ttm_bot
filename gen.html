@@ -777,6 +777,17 @@
       <input type="text" id="inpFileName" maxlength="60" placeholder="Наприклад: Олена Іваненко" />
     </div>
 
+    <!-- Email delivery -->
+    <div class="section">
+      <label class="field-label" for="inpEmail">Надіслати на Email (необов'язково)</label>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+        <input type="email" id="inpEmail" maxlength="100" placeholder="client@example.com" />
+        <button type="button" class="btn btn-secondary" id="btnSendEmail" style="width:auto;white-space:nowrap;padding:11px 14px;">
+          <span>📧 Надіслати</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Advanced -->
     <details>
       <summary>Додатково (QR / Barcode / рік)</summary>
@@ -2112,6 +2123,53 @@ btnDownloadPdf.addEventListener('click', async () => {
     btnDownloadPdf.innerHTML = orig;
   }
 });
+
+// Send PDF via Email (Resend)
+const btnSendEmail = document.getElementById('btnSendEmail');
+const inpEmail = document.getElementById('inpEmail');
+if (btnSendEmail && inpEmail) {
+  btnSendEmail.addEventListener('click', async () => {
+    const to = inpEmail.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      showStatus('❌ Вкажіть коректний Email отримувача', 'err');
+      inpEmail.focus();
+      return;
+    }
+    btnSendEmail.disabled = true;
+    const orig = btnSendEmail.innerHTML;
+    btnSendEmail.innerHTML = '<span class="spinner"></span><span>Надсилаємо…</span>';
+    try {
+      const pdfBytes = await generatePdfBytes();
+      const apiBase = window.location.hostname.includes('vercel.app')
+        ? ''
+        : 'https://ttmbot-theta.vercel.app';
+      const recipientName = (document.getElementById('inpFileName')?.value || '').trim();
+      const res = await fetch(`${apiBase}/api/send-cert-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to,
+          recipientName,
+          title: state.cardTitle.trim(),
+          nominal: getNominalLabel(),
+          dateFrom: state.dateFrom,
+          dateTo: state.dateTo,
+          filename: getFileBase() + '.pdf',
+          pdfBase64: uint8ToBase64(pdfBytes),
+          colors: state.colors,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Помилка відправки на Email');
+      showStatus(`✓ Сертифікат надіслано на ${to}`, 'ok');
+    } catch (err) {
+      showStatus('❌ ' + err.message, 'err');
+    } finally {
+      btnSendEmail.disabled = false;
+      btnSendEmail.innerHTML = orig;
+    }
+  });
+}
 
 /* ══════════════════════════════════════════════════════════════
    12. TELEGRAM MINI APP INTEGRATION

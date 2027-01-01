@@ -4,7 +4,8 @@
     { "source": "/api/webhook",   "destination": "/api/webhook.js"   },
     { "source": "/api/schedule",  "destination": "/api/schedule.js"  },
     { "source": "/api/book",      "destination": "/api/book.js"      },
-    { "source": "/api/send-cert", "destination": "/api/send-cert.js" },
+    { "source": "/api/send-cert",       "destination": "/api/send-cert.js"       },
+    { "source": "/api/send-cert-email", "destination": "/api/send-cert-email.js" },
     { "source": "/book",          "destination": "/api/book-page.js" },
     { "source": "/gen",           "destination": "/api/gen-page.js"  }
   ]
